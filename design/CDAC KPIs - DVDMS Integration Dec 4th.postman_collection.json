@@ -1,0 +1,2007 @@
+{
+  "info": {
+    "_postman_id": "a56967c6-f79e-4a39-adf4-a00929d92e1c",
+    "name": "CDAC KPIs - DVDMS Integration Dec 4th",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "8437237",
+    "_collection_link": "https://go.postman.co/collection/8437237-a56967c6-f79e-4a39-adf4-a00929d92e1c?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "KPIs",
+      "item": [
+        {
+          "name": "Facility, Store and DDC Status",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "accept",
+                "value": "application/json"
+              },
+              {
+                "key": "accept-language",
+                "value": "en-US,en;q=0.9,am;q=0.8,ar;q=0.7"
+              },
+              {
+                "key": "cache-control",
+                "value": "no-cache"
+              },
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "origin",
+                "value": "https://govt-staging-data.ohc.network"
+              },
+              {
+                "key": "pragma",
+                "value": "no-cache"
+              },
+              {
+                "key": "priority",
+                "value": "u=1, i"
+              },
+              {
+                "key": "referer",
+                "value": "https://govt-staging-data.ohc.network/dashboard/9-dvdms-stock-kpis-final-export-6-nov?date=2026-11-06&location=&store_id="
+              },
+              {
+                "key": "sec-ch-ua",
+                "value": "\"Not-A.Brand\";v=\"99\", \"Google Chrome\";v=\"157\", \"Chromium\";v=\"157\""
+              },
+              {
+                "key": "sec-ch-ua-mobile",
+                "value": "?0"
+              },
+              {
+                "key": "sec-ch-ua-platform",
+                "value": "\"macOS\""
+              },
+              {
+                "key": "sec-fetch-dest",
+                "value": "empty"
+              },
+              {
+                "key": "sec-fetch-mode",
+                "value": "cors"
+              },
+              {
+                "key": "sec-fetch-site",
+                "value": "same-origin"
+              },
+              {
+                "key": "user-agent",
+                "value": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36"
+              },
+              {
+                "key": "Cookie",
+                "value": "metabase.DEVICE=a6e71feb-f161-4e1b-8ff3-5e1c19684c1f; metabase.TIMEOUT=alive; metabase.SESSION=bc510bc6-7be9-40ee-8a48-b1e5bf7ffae3",
+                "disabled": true
+              },
+              {
+                "key": "x-api-key",
+                "value": "{{metabase_api_key}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"ignore_cache\": false,\n    \"collection_preview\": false,\n    \"parameters\": [\n        {\n            \"id\": \"2efc1080-a6f4-43ec-9861-8e7320ed89ba\",\n            \"type\": \"date/single\",\n            \"value\": null,\n            \"target\": [\n                \"variable\",\n                [\n                    \"template-tag\",\n                    \"report_date\"\n                ]\n            ]\n        },\n        {\n            \"id\": \"56ec2e8b-a3f1-40a9-80af-066c507efb83\",\n            \"type\": \"string/=\",\n            \"value\": null,\n            \"target\": [\n                \"variable\",\n                [\n                    \"template-tag\",\n                    \"store_id\"\n                ]\n            ]\n        },\n        {\n            \"id\": \"946ff1aa-c140-40ee-b477-0e3b3afe2821\",\n            \"type\": \"number/=\",\n            \"value\": null,\n            \"target\": [\n                \"variable\",\n                [\n                    \"template-tag\",\n                    \"row_offset\"\n                ]\n            ]\n        }\n    ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://govt-staging-data.ohc.network/api/card/107/query/json",
+              "protocol": "https",
+              "host": [
+                "govt-staging-data",
+                "ohc",
+                "network"
+              ],
+              "path": [
+                "api",
+                "card",
+                "107",
+                "query",
+                "json"
+              ],
+              "query": [
+                {
+                  "key": "",
+                  "value": "https://analytics-care-k3s.digit.org/api/card/104/query/json",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Facility, Store and DDC Status",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "accept-language",
+                    "value": "en-US,en;q=0.9,am;q=0.8,ar;q=0.7"
+                  },
+                  {
+                    "key": "cache-control",
+                    "value": "no-cache"
+                  },
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "origin",
+                    "value": "https://govt-staging-data.ohc.network"
+                  },
+                  {
+                    "key": "pragma",
+                    "value": "no-cache"
+                  },
+                  {
+                    "key": "priority",
+                    "value": "u=1, i"
+                  },
+                  {
+                    "key": "referer",
+                    "value": "https://govt-staging-data.ohc.network/dashboard/9-dvdms-stock-kpis-final-export-6-nov?date=2026-11-06&location=&store_id="
+                  },
+                  {
+                    "key": "sec-ch-ua",
+                    "value": "\"Not-A.Brand\";v=\"99\", \"Google Chrome\";v=\"157\", \"Chromium\";v=\"157\""
+                  },
+                  {
+                    "key": "sec-ch-ua-mobile",
+                    "value": "?0"
+                  },
+                  {
+                    "key": "sec-ch-ua-platform",
+                    "value": "\"macOS\""
+                  },
+                  {
+                    "key": "sec-fetch-dest",
+                    "value": "empty"
+                  },
+                  {
+                    "key": "sec-fetch-mode",
+                    "value": "cors"
+                  },
+                  {
+                    "key": "sec-fetch-site",
+                    "value": "same-origin"
+                  },
+                  {
+                    "key": "user-agent",
+                    "value": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36"
+                  },
+                  {
+                    "key": "Cookie",
+                    "value": "metabase.DEVICE=a6e71feb-f161-4e1b-8ff3-5e1c19684c1f; metabase.TIMEOUT=alive; metabase.SESSION=bc510bc6-7be9-40ee-8a48-b1e5bf7ffae3",
+                    "disabled": true
+                  },
+                  {
+                    "key": "x-api-key",
+                    "value": "{{metabase_api_key}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"ignore_cache\": false,\n    \"collection_preview\": false,\n    \"parameters\": [\n        {\n            \"id\": \"2efc1080-a6f4-43ec-9861-8e7320ed89ba\",\n            \"type\": \"date/single\",\n            \"value\": null,\n            \"target\": [\n                \"variable\",\n                [\n                    \"template-tag\",\n                    \"report_date\"\n                ]\n            ]\n        },\n        {\n            \"id\": \"56ec2e8b-a3f1-40a9-80af-066c507efb83\",\n            \"type\": \"string/=\",\n            \"value\": null,\n            \"target\": [\n                \"variable\",\n                [\n                    \"template-tag\",\n                    \"store_id\"\n                ]\n            ]\n        },\n        {\n            \"id\": \"946ff1aa-c140-40ee-b477-0e3b3afe2821\",\n            \"type\": \"number/=\",\n            \"value\": null,\n            \"target\": [\n                \"variable\",\n                [\n                    \"template-tag\",\n                    \"row_offset\"\n                ]\n            ]\n        }\n    ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://govt-staging-data.ohc.network/api/card/107/query/json",
+                  "protocol": "https",
+                  "host": [
+                    "govt-staging-data",
+                    "ohc",
+                    "network"
+                  ],
+                  "path": [
+                    "api",
+                    "card",
+                    "107",
+                    "query",
+                    "json"
+                  ],
+                  "query": [
+                    {
+                      "key": "",
+                      "value": "https://analytics-care-k3s.digit.org/api/card/104/query/json",
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": ":status",
+                  "value": "200"
+                },
+                {
+                  "key": "date",
+                  "value": "Fri, 04 Dec 2026 11:40:14 GMT"
+                },
+                {
+                  "key": "x-frame-options",
+                  "value": "DENY"
+                },
+                {
+                  "key": "access-control-allow-headers",
+                  "value": "*"
+                },
+                {
+                  "key": "access-control-max-age",
+                  "value": "60"
+                },
+                {
+                  "key": "x-accel-buffering",
+                  "value": "no"
+                },
+                {
+                  "key": "last-modified",
+                  "value": "Fri, 4 Dec 2026 11:40:14 GMT"
+                },
+                {
+                  "key": "strict-transport-security",
+                  "value": "max-age=31536000"
+                },
+                {
+                  "key": "content-disposition",
+                  "value": "attachment; filename=\"facility__store_and_ddc_status_2026-12-04T11:40:14.928424191Z.json\""
+                },
+                {
+                  "key": "x-permitted-cross-domain-policies",
+                  "value": "none"
+                },
+                {
+                  "key": "cache-control",
+                  "value": "max-age=0, no-cache, must-revalidate, proxy-revalidate"
+                },
+                {
+                  "key": "access-control-expose-headers",
+                  "value": "Content-Disposition, X-Metabase-Anti-CSRF-Token, X-Metabase-Version, Mcp-Session-Id"
+                },
+                {
+                  "key": "x-content-type-options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "content-security-policy",
+                  "value": "font-src 'self' data:; style-src-attr 'self'; script-src 'self'  https://maps.google.com https://accounts.google.com    'sha256-LA5mdST1QDA0fquG76YkazHwxyJuexVL1qE0ApUDMuU=' 'sha256-isH538cVBUY8IMlGYGbWtBwr+cGqkc4mN6nLcA7lUjE=' 'sha256-3N2Z+Nu++/yNMVHIl863JigVmt2Nr9gt2doEMJT2Wzk='; style-src 'self' 'nonce-jvGSNdgL3V'    https://accounts.google.com; manifest-src 'self'; connect-src 'self' https://accounts.google.com metabase.us10.list-manage.com    ; img-src * 'self' data:; frame-src 'self' https://www.metabase.com/ https://metabase.com/ youtube.com *.youtube.com youtu.be *.youtu.be loom.com *.loom.com vimeo.com *.vimeo.com docs.google.com calendar.google.com airtable.com *.airtable.com typeform.com *.typeform.com canva.com *.canva.com codepen.io *.codepen.io figma.com *.figma.com grafana.com *.grafana.com miro.com *.miro.com excalidraw.com *.excalidraw.com notion.com *.notion.com atlassian.com *.atlassian.com trello.com *.trello.com asana.com *.asana.com gist.github.com linkedin.com *.linkedin.com twitter.com *.twitter.com x.com *.x.com; default-src 'none'; media-src www.metabase.com; child-src 'self' https://accounts.google.com;  frame-ancestors 'none';"
+                },
+                {
+                  "key": "x-metabase-version",
+                  "value": "v0.64.6.3"
+                },
+                {
+                  "key": "content-type",
+                  "value": "application/json;charset=utf-8"
+                },
+                {
+                  "key": "content-encoding",
+                  "value": "gzip"
+                },
+                {
+                  "key": "expires",
+                  "value": "Tue, 03 Jul 2001 06:00:00 GMT"
+                },
+                {
+                  "key": "access-control-allow-methods",
+                  "value": "*"
+                },
+                {
+                  "key": "via",
+                  "value": "1.1 google"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"FACILITY_NAME\": \"CHC Gola\",\n    \"DISTRICT_NAME\": \"Ramgarh\",\n    \"INSTITUTE_NAME\": \"CHC Gola\",\n    \"HOSPITAL_UNIQUE_ID\": \"IN1410020221\",\n    \"FACILITY_ACTIVE_STATUS\": \"Active\",\n    \"STORE_ID\": \"99901223\",\n    \"STORE_NAME\": \"Gola_Chc\",\n    \"STORE_TYPE\": \"Community Health Center (CHC)\",\n    \"STORE_ACTIVE_STATUS\": \"Active\",\n    \"PARENT_STORE_ID\": \"99901012\",\n    \"PARENT_STORE_NAME\": \"Ramgarh_DWH\",\n    \"PARENT_STORE_TYPE\": \"DWH\",\n    \"ACTIVE_DDC_COUNT\": 2,\n    \"INACTIVE_DDC_COUNT\": 1,\n    \"TOTAL_DDC_COUNT\": 3\n  },\n  {\n    \"FACILITY_NAME\": \"CHC Mandu\",\n    \"DISTRICT_NAME\": \"Ramgarh\",\n    \"INSTITUTE_NAME\": \"Mandu_CHC\",\n    \"HOSPITAL_UNIQUE_ID\": \"IN2910201986\",\n    \"FACILITY_ACTIVE_STATUS\": \"Active\",\n    \"STORE_ID\": \"99901068\",\n    \"STORE_NAME\": \"Mandu_Chc\",\n    \"STORE_TYPE\": \"Community Health Center (CHC)\",\n    \"STORE_ACTIVE_STATUS\": \"Active\",\n    \"PARENT_STORE_ID\": \"99901012\",\n    \"PARENT_STORE_NAME\": \"Ramgarh_DWH\",\n    \"PARENT_STORE_TYPE\": \"DWH\",\n    \"ACTIVE_DDC_COUNT\": 1,\n    \"INACTIVE_DDC_COUNT\": 0,\n    \"TOTAL_DDC_COUNT\": 1\n  },\n  {\n    \"FACILITY_NAME\": \"Sadar Hospital, Ramgarh\",\n    \"DISTRICT_NAME\": \"Ramgarh\",\n    \"INSTITUTE_NAME\": \"DH Ramarh\",\n    \"HOSPITAL_UNIQUE_ID\": \"IN1410011232\",\n    \"FACILITY_ACTIVE_STATUS\": \"Active\",\n    \"STORE_ID\": \"99901036\",\n    \"STORE_NAME\": \"Ramghar_DH\",\n    \"STORE_TYPE\": \"District Hospital(DH)\",\n    \"STORE_ACTIVE_STATUS\": \"Active\",\n    \"PARENT_STORE_ID\": \"99901012\",\n    \"PARENT_STORE_NAME\": \"Ramgarh_DWH\",\n    \"PARENT_STORE_TYPE\": \"DWH\",\n    \"ACTIVE_DDC_COUNT\": 2,\n    \"INACTIVE_DDC_COUNT\": 0,\n    \"TOTAL_DDC_COUNT\": 2\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Active DDCs - Dispensing by User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "accept",
+                "value": "application/json"
+              },
+              {
+                "key": "accept-language",
+                "value": "en-US,en;q=0.9,am;q=0.8,ar;q=0.7"
+              },
+              {
+                "key": "cache-control",
+                "value": "no-cache"
+              },
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "origin",
+                "value": "https://govt-staging-data.ohc.network"
+              },
+              {
+                "key": "pragma",
+                "value": "no-cache"
+              },
+              {
+                "key": "priority",
+                "value": "u=1, i"
+              },
+              {
+                "key": "referer",
+                "value": "https://govt-staging-data.ohc.network/question/99-active-ddcs-dispensing-by-user?store_id=&dispense_date=2026-11-06"
+              },
+              {
+                "key": "sec-ch-ua",
+                "value": "\"Not-A.Brand\";v=\"99\", \"Google Chrome\";v=\"157\", \"Chromium\";v=\"157\""
+              },
+              {
+                "key": "sec-ch-ua-mobile",
+                "value": "?0"
+              },
+              {
+                "key": "sec-ch-ua-platform",
+                "value": "\"macOS\""
+              },
+              {
+                "key": "sec-fetch-dest",
+                "value": "empty"
+              },
+              {
+                "key": "sec-fetch-mode",
+                "value": "cors"
+              },
+              {
+                "key": "sec-fetch-site",
+                "value": "same-origin"
+              },
+              {
+                "key": "user-agent",
+                "value": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36"
+              },
+              {
+                "key": "x-api-key",
+                "value": "{{metabase_api_key}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"ignore_cache\": false,\n    \"collection_preview\": false,\n    \"parameters\": [\n        {\n            \"id\": \"c1a39b34-0acf-4e7b-b59c-fe92c0e1c4b1\",\n            \"type\": \"string/=\",\n            \"value\": null,\n            \"target\": [\n                \"variable\",\n                [\n                    \"template-tag\",\n                    \"store_id\"\n                ]\n            ]\n        },\n        {\n            \"id\": \"c13d70e0-0e0b-4442-89f2-c90c7a711138\",\n            \"type\": \"date/single\",\n            \"value\": null,\n            \"target\": [\n                \"variable\",\n                [\n                    \"template-tag\",\n                    \"dispense_date\"\n                ]\n            ]\n        },\n        {\n            \"id\": \"1c578923-5834-4700-a96c-94e429c357d0\",\n            \"type\": \"number/=\",\n            \"value\": null,\n            \"target\": [\n                \"variable\",\n                [\n                    \"template-tag\",\n                    \"row_offset\"\n                ]\n            ]\n        }\n    ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://govt-staging-data.ohc.network/api/card/108/query/json",
+              "protocol": "https",
+              "host": [
+                "govt-staging-data",
+                "ohc",
+                "network"
+              ],
+              "path": [
+                "api",
+                "card",
+                "108",
+                "query",
+                "json"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Active DDCs - Dispensing by User",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "accept-language",
+                    "value": "en-US,en;q=0.9,am;q=0.8,ar;q=0.7"
+                  },
+                  {
+                    "key": "cache-control",
+                    "value": "no-cache"
+                  },
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "origin",
+                    "value": "https://govt-staging-data.ohc.network"
+                  },
+                  {
+                    "key": "pragma",
+                    "value": "no-cache"
+                  },
+                  {
+                    "key": "priority",
+                    "value": "u=1, i"
+                  },
+                  {
+                    "key": "referer",
+                    "value": "https://govt-staging-data.ohc.network/question/99-active-ddcs-dispensing-by-user?store_id=&dispense_date=2026-11-06"
+                  },
+                  {
+                    "key": "sec-ch-ua",
+                    "value": "\"Not-A.Brand\";v=\"99\", \"Google Chrome\";v=\"157\", \"Chromium\";v=\"157\""
+                  },
+                  {
+                    "key": "sec-ch-ua-mobile",
+                    "value": "?0"
+                  },
+                  {
+                    "key": "sec-ch-ua-platform",
+                    "value": "\"macOS\""
+                  },
+                  {
+                    "key": "sec-fetch-dest",
+                    "value": "empty"
+                  },
+                  {
+                    "key": "sec-fetch-mode",
+                    "value": "cors"
+                  },
+                  {
+                    "key": "sec-fetch-site",
+                    "value": "same-origin"
+                  },
+                  {
+                    "key": "user-agent",
+                    "value": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36"
+                  },
+                  {
+                    "key": "x-api-key",
+                    "value": "{{metabase_api_key}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"ignore_cache\": false,\n    \"collection_preview\": false,\n    \"parameters\": [\n        {\n            \"id\": \"c1a39b34-0acf-4e7b-b59c-fe92c0e1c4b1\",\n            \"type\": \"string/=\",\n            \"value\": null,\n            \"target\": [\n                \"variable\",\n                [\n                    \"template-tag\",\n                    \"store_id\"\n                ]\n            ]\n        },\n        {\n            \"id\": \"c13d70e0-0e0b-4442-89f2-c90c7a711138\",\n            \"type\": \"date/single\",\n            \"value\": null,\n            \"target\": [\n                \"variable\",\n                [\n                    \"template-tag\",\n                    \"dispense_date\"\n                ]\n            ]\n        },\n        {\n            \"id\": \"1c578923-5834-4700-a96c-94e429c357d0\",\n            \"type\": \"number/=\",\n            \"value\": null,\n            \"target\": [\n                \"variable\",\n                [\n                    \"template-tag\",\n                    \"row_offset\"\n                ]\n            ]\n        }\n    ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://govt-staging-data.ohc.network/api/card/108/query/json",
+                  "protocol": "https",
+                  "host": [
+                    "govt-staging-data",
+                    "ohc",
+                    "network"
+                  ],
+                  "path": [
+                    "api",
+                    "card",
+                    "108",
+                    "query",
+                    "json"
+                  ]
+                }
+              },
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": ":status",
+                  "value": "200"
+                },
+                {
+                  "key": "date",
+                  "value": "Fri, 04 Dec 2026 11:41:07 GMT"
+                },
+                {
+                  "key": "x-frame-options",
+                  "value": "DENY"
+                },
+                {
+                  "key": "access-control-allow-headers",
+                  "value": "*"
+                },
+                {
+                  "key": "access-control-max-age",
+                  "value": "60"
+                },
+                {
+                  "key": "x-accel-buffering",
+                  "value": "no"
+                },
+                {
+                  "key": "last-modified",
+                  "value": "Fri, 4 Dec 2026 11:41:07 GMT"
+                },
+                {
+                  "key": "strict-transport-security",
+                  "value": "max-age=31536000"
+                },
+                {
+                  "key": "content-disposition",
+                  "value": "attachment; filename=\"active_ddcs___dispensing_by_user_2026-12-04T11:41:07.925555963Z.json\""
+                },
+                {
+                  "key": "x-permitted-cross-domain-policies",
+                  "value": "none"
+                },
+                {
+                  "key": "cache-control",
+                  "value": "max-age=0, no-cache, must-revalidate, proxy-revalidate"
+                },
+                {
+                  "key": "access-control-expose-headers",
+                  "value": "Content-Disposition, X-Metabase-Anti-CSRF-Token, X-Metabase-Version, Mcp-Session-Id"
+                },
+                {
+                  "key": "x-content-type-options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "content-security-policy",
+                  "value": "font-src 'self' data:; style-src-attr 'self'; script-src 'self'  https://maps.google.com https://accounts.google.com    'sha256-LA5mdST1QDA0fquG76YkazHwxyJuexVL1qE0ApUDMuU=' 'sha256-isH538cVBUY8IMlGYGbWtBwr+cGqkc4mN6nLcA7lUjE=' 'sha256-3N2Z+Nu++/yNMVHIl863JigVmt2Nr9gt2doEMJT2Wzk='; style-src 'self' 'nonce-Qrck5W5Te3'    https://accounts.google.com; manifest-src 'self'; connect-src 'self' https://accounts.google.com metabase.us10.list-manage.com    ; img-src * 'self' data:; frame-src 'self' https://www.metabase.com/ https://metabase.com/ youtube.com *.youtube.com youtu.be *.youtu.be loom.com *.loom.com vimeo.com *.vimeo.com docs.google.com calendar.google.com airtable.com *.airtable.com typeform.com *.typeform.com canva.com *.canva.com codepen.io *.codepen.io figma.com *.figma.com grafana.com *.grafana.com miro.com *.miro.com excalidraw.com *.excalidraw.com notion.com *.notion.com atlassian.com *.atlassian.com trello.com *.trello.com asana.com *.asana.com gist.github.com linkedin.com *.linkedin.com twitter.com *.twitter.com x.com *.x.com; default-src 'none'; media-src www.metabase.com; child-src 'self' https://accounts.google.com;  frame-ancestors 'none';"
+                },
+                {
+                  "key": "x-metabase-version",
+                  "value": "v0.64.6.3"
+                },
+                {
+                  "key": "content-type",
+                  "value": "application/json;charset=utf-8"
+                },
+                {
+                  "key": "content-encoding",
+                  "value": "gzip"
+                },
+                {
+                  "key": "expires",
+                  "value": "Tue, 03 Jul 2001 06:00:00 GMT"
+                },
+                {
+                  "key": "access-control-allow-methods",
+                  "value": "*"
+                },
+                {
+                  "key": "via",
+                  "value": "1.1 google"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"STORE_ID\": \"99901223\",\n    \"STORE_NAME\": \"Gola_Chc\",\n    \"STORE_TYPE\": \"Community Health Center (CHC)\",\n    \"DDC_NAME\": \"Pharmacy\",\n    \"USER_ID\": \"jagan\",\n    \"USER_NAME\": \"Jagan E\",\n    \"USER_ACTIVE_STATUS\": \"Active\",\n    \"LATEST_LOGIN_DATE\": \"2026-12-04T11:39:36.236873Z\",\n    \"DISPENSE_DATE\": \"2026-12-04\",\n    \"NUMBER_OF_DISPENSES\": 1\n  },\n  {\n    \"STORE_ID\": \"99901036\",\n    \"STORE_NAME\": \"Ramghar_DH\",\n    \"STORE_TYPE\": \"District Hospital(DH)\",\n    \"DDC_NAME\": \"Pharmacy - Counter 1\",\n    \"USER_ID\": \"jagan\",\n    \"USER_NAME\": \"Jagan E\",\n    \"USER_ACTIVE_STATUS\": \"Active\",\n    \"LATEST_LOGIN_DATE\": \"2026-12-04T11:39:36.236873Z\",\n    \"DISPENSE_DATE\": \"2026-12-04\",\n    \"NUMBER_OF_DISPENSES\": 2\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Active DDC Issues - Prescription-wise",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "accept",
+                "value": "application/json"
+              },
+              {
+                "key": "accept-language",
+                "value": "en-US,en;q=0.9,am;q=0.8,ar;q=0.7"
+              },
+              {
+                "key": "cache-control",
+                "value": "no-cache"
+              },
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "origin",
+                "value": "https://govt-staging-data.ohc.network"
+              },
+              {
+                "key": "pragma",
+                "value": "no-cache"
+              },
+              {
+                "key": "priority",
+                "value": "u=1, i"
+              },
+              {
+                "key": "referer",
+                "value": "https://govt-staging-data.ohc.network/dashboard/9-dvdms-stock-kpis-final-export-6-nov?date=2026-11-06&location=&store_id="
+              },
+              {
+                "key": "sec-ch-ua",
+                "value": "\"Not-A.Brand\";v=\"99\", \"Google Chrome\";v=\"157\", \"Chromium\";v=\"157\""
+              },
+              {
+                "key": "sec-ch-ua-mobile",
+                "value": "?0"
+              },
+              {
+                "key": "sec-ch-ua-platform",
+                "value": "\"macOS\""
+              },
+              {
+                "key": "sec-fetch-dest",
+                "value": "empty"
+              },
+              {
+                "key": "sec-fetch-mode",
+                "value": "cors"
+              },
+              {
+                "key": "sec-fetch-site",
+                "value": "same-origin"
+              },
+              {
+                "key": "user-agent",
+                "value": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36"
+              },
+              {
+                "key": "x-api-key",
+                "value": "{{metabase_api_key}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"ignore_cache\": false,\n    \"collection_preview\": false,\n    \"parameters\": [\n        {\n            \"id\": \"360232f5-49af-464d-88ed-b4891114113c\",\n            \"type\": \"string/=\",\n            \"value\": null,\n            \"target\": [\n                \"variable\",\n                [\n                    \"template-tag\",\n                    \"store_id\"\n                ]\n            ]\n        },\n        {\n            \"id\": \"5d3a3755-7843-4668-99a4-bfb251a49d63\",\n            \"type\": \"date/single\",\n            \"value\": null,\n            \"target\": [\n                \"variable\",\n                [\n                    \"template-tag\",\n                    \"dispense_date\"\n                ]\n            ]\n        },\n        {\n            \"id\": \"68a1938f-6cb6-451e-be68-8dc7465dcc2d\",\n            \"type\": \"string/=\",\n            \"value\": null,\n            \"target\": [\n                \"variable\",\n                [\n                    \"template-tag\",\n                    \"location_name\"\n                ]\n            ]\n        },\n        {\n            \"id\": \"441094a6-c5fd-4a61-947f-7efbd108f780\",\n            \"type\": \"number/=\",\n            \"value\": null,\n            \"target\": [\n                \"variable\",\n                [\n                    \"template-tag\",\n                    \"row_offset\"\n                ]\n            ]\n        }\n    ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://govt-staging-data.ohc.network/api/card/109/query/json",
+              "protocol": "https",
+              "host": [
+                "govt-staging-data",
+                "ohc",
+                "network"
+              ],
+              "path": [
+                "api",
+                "card",
+                "109",
+                "query",
+                "json"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Active DDC Issues - Prescription-wise",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "accept-language",
+                    "value": "en-US,en;q=0.9,am;q=0.8,ar;q=0.7"
+                  },
+                  {
+                    "key": "cache-control",
+                    "value": "no-cache"
+                  },
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "origin",
+                    "value": "https://govt-staging-data.ohc.network"
+                  },
+                  {
+                    "key": "pragma",
+                    "value": "no-cache"
+                  },
+                  {
+                    "key": "priority",
+                    "value": "u=1, i"
+                  },
+                  {
+                    "key": "referer",
+                    "value": "https://govt-staging-data.ohc.network/dashboard/9-dvdms-stock-kpis-final-export-6-nov?date=2026-11-06&location=&store_id="
+                  },
+                  {
+                    "key": "sec-ch-ua",
+                    "value": "\"Not-A.Brand\";v=\"99\", \"Google Chrome\";v=\"157\", \"Chromium\";v=\"157\""
+                  },
+                  {
+                    "key": "sec-ch-ua-mobile",
+                    "value": "?0"
+                  },
+                  {
+                    "key": "sec-ch-ua-platform",
+                    "value": "\"macOS\""
+                  },
+                  {
+                    "key": "sec-fetch-dest",
+                    "value": "empty"
+                  },
+                  {
+                    "key": "sec-fetch-mode",
+                    "value": "cors"
+                  },
+                  {
+                    "key": "sec-fetch-site",
+                    "value": "same-origin"
+                  },
+                  {
+                    "key": "user-agent",
+                    "value": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36"
+                  },
+                  {
+                    "key": "x-api-key",
+                    "value": "{{metabase_api_key}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"ignore_cache\": false,\n    \"collection_preview\": false,\n    \"parameters\": [\n        {\n            \"id\": \"360232f5-49af-464d-88ed-b4891114113c\",\n            \"type\": \"string/=\",\n            \"value\": null,\n            \"target\": [\n                \"variable\",\n                [\n                    \"template-tag\",\n                    \"store_id\"\n                ]\n            ]\n        },\n        {\n            \"id\": \"5d3a3755-7843-4668-99a4-bfb251a49d63\",\n            \"type\": \"date/single\",\n            \"value\": null,\n            \"target\": [\n                \"variable\",\n                [\n                    \"template-tag\",\n                    \"dispense_date\"\n                ]\n            ]\n        },\n        {\n            \"id\": \"68a1938f-6cb6-451e-be68-8dc7465dcc2d\",\n            \"type\": \"string/=\",\n            \"value\": null,\n            \"target\": [\n                \"variable\",\n                [\n                    \"template-tag\",\n                    \"location_name\"\n                ]\n            ]\n        },\n        {\n            \"id\": \"441094a6-c5fd-4a61-947f-7efbd108f780\",\n            \"type\": \"number/=\",\n            \"value\": null,\n            \"target\": [\n                \"variable\",\n                [\n                    \"template-tag\",\n                    \"row_offset\"\n                ]\n            ]\n        }\n    ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://govt-staging-data.ohc.network/api/card/109/query/json",
+                  "protocol": "https",
+                  "host": [
+                    "govt-staging-data",
+                    "ohc",
+                    "network"
+                  ],
+                  "path": [
+                    "api",
+                    "card",
+                    "109",
+                    "query",
+                    "json"
+                  ]
+                }
+              },
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": ":status",
+                  "value": "200"
+                },
+                {
+                  "key": "date",
+                  "value": "Fri, 04 Dec 2026 11:42:13 GMT"
+                },
+                {
+                  "key": "x-frame-options",
+                  "value": "DENY"
+                },
+                {
+                  "key": "access-control-allow-headers",
+                  "value": "*"
+                },
+                {
+                  "key": "access-control-max-age",
+                  "value": "60"
+                },
+                {
+                  "key": "x-accel-buffering",
+                  "value": "no"
+                },
+                {
+                  "key": "last-modified",
+                  "value": "Fri, 4 Dec 2026 11:42:13 GMT"
+                },
+                {
+                  "key": "strict-transport-security",
+                  "value": "max-age=31536000"
+                },
+                {
+                  "key": "content-disposition",
+                  "value": "attachment; filename=\"active_ddc_issues___prescription_wise_2026-12-04T11:42:13.313649139Z.json\""
+                },
+                {
+                  "key": "x-permitted-cross-domain-policies",
+                  "value": "none"
+                },
+                {
+                  "key": "cache-control",
+                  "value": "max-age=0, no-cache, must-revalidate, proxy-revalidate"
+                },
+                {
+                  "key": "access-control-expose-headers",
+                  "value": "Content-Disposition, X-Metabase-Anti-CSRF-Token, X-Metabase-Version, Mcp-Session-Id"
+                },
+                {
+                  "key": "x-content-type-options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "content-security-policy",
+                  "value": "font-src 'self' data:; style-src-attr 'self'; script-src 'self'  https://maps.google.com https://accounts.google.com    'sha256-LA5mdST1QDA0fquG76YkazHwxyJuexVL1qE0ApUDMuU=' 'sha256-isH538cVBUY8IMlGYGbWtBwr+cGqkc4mN6nLcA7lUjE=' 'sha256-3N2Z+Nu++/yNMVHIl863JigVmt2Nr9gt2doEMJT2Wzk='; style-src 'self' 'nonce-lLiPRTJtqD'    https://accounts.google.com; manifest-src 'self'; connect-src 'self' https://accounts.google.com metabase.us10.list-manage.com    ; img-src * 'self' data:; frame-src 'self' https://www.metabase.com/ https://metabase.com/ youtube.com *.youtube.com youtu.be *.youtu.be loom.com *.loom.com vimeo.com *.vimeo.com docs.google.com calendar.google.com airtable.com *.airtable.com typeform.com *.typeform.com canva.com *.canva.com codepen.io *.codepen.io figma.com *.figma.com grafana.com *.grafana.com miro.com *.miro.com excalidraw.com *.excalidraw.com notion.com *.notion.com atlassian.com *.atlassian.com trello.com *.trello.com asana.com *.asana.com gist.github.com linkedin.com *.linkedin.com twitter.com *.twitter.com x.com *.x.com; default-src 'none'; media-src www.metabase.com; child-src 'self' https://accounts.google.com;  frame-ancestors 'none';"
+                },
+                {
+                  "key": "x-metabase-version",
+                  "value": "v0.64.6.3"
+                },
+                {
+                  "key": "content-type",
+                  "value": "application/json;charset=utf-8"
+                },
+                {
+                  "key": "content-encoding",
+                  "value": "gzip"
+                },
+                {
+                  "key": "expires",
+                  "value": "Tue, 03 Jul 2001 06:00:00 GMT"
+                },
+                {
+                  "key": "access-control-allow-methods",
+                  "value": "*"
+                },
+                {
+                  "key": "via",
+                  "value": "1.1 google"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"STORE_ID\": \"99901223\",\n    \"STORE_NAME\": \"Gola_Chc\",\n    \"STORE_TYPE\": null,\n    \"DDC_NAME\": \"Pharmacy\",\n    \"PRESCRIPTION_ID\": \"RX0001626000002\",\n    \"PRESCRIPTION_DATE\": \"2026-12-04\",\n    \"DISPENSE_DATE\": \"2026-12-04\",\n    \"PATIENT_UHID\": \"20260002375\",\n    \"ABHA_ID\": null,\n    \"PATIENT_GENDER\": \"male\",\n    \"PATIENT_AGE\": 24,\n    \"NUMBER_OF_ITEMS\": 1\n  },\n  {\n    \"STORE_ID\": \"99901036\",\n    \"STORE_NAME\": \"Ramghar_DH\",\n    \"STORE_TYPE\": null,\n    \"DDC_NAME\": \"Pharmacy - Counter 1\",\n    \"PRESCRIPTION_ID\": \"RX0000926000007\",\n    \"PRESCRIPTION_DATE\": \"2026-12-04\",\n    \"DISPENSE_DATE\": \"2026-12-04\",\n    \"PATIENT_UHID\": \"20260002430\",\n    \"ABHA_ID\": \"91-2320-0601-5175\",\n    \"PATIENT_GENDER\": \"male\",\n    \"PATIENT_AGE\": 3,\n    \"NUMBER_OF_ITEMS\": 2\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Active DDC Issue Details (Patient and Drug Level)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "accept",
+                "value": "application/json"
+              },
+              {
+                "key": "accept-language",
+                "value": "en-US,en;q=0.9,am;q=0.8,ar;q=0.7"
+              },
+              {
+                "key": "cache-control",
+                "value": "no-cache"
+              },
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "origin",
+                "value": "https://govt-staging-data.ohc.network"
+              },
+              {
+                "key": "pragma",
+                "value": "no-cache"
+              },
+              {
+                "key": "priority",
+                "value": "u=1, i"
+              },
+              {
+                "key": "referer",
+                "value": "https://govt-staging-data.ohc.network/dashboard/9-dvdms-stock-kpis-final-export-6-nov?date=2026-11-06&location=&store_id="
+              },
+              {
+                "key": "sec-ch-ua",
+                "value": "\"Not-A.Brand\";v=\"99\", \"Google Chrome\";v=\"157\", \"Chromium\";v=\"157\""
+              },
+              {
+                "key": "sec-ch-ua-mobile",
+                "value": "?0"
+              },
+              {
+                "key": "sec-ch-ua-platform",
+                "value": "\"macOS\""
+              },
+              {
+                "key": "sec-fetch-dest",
+                "value": "empty"
+              },
+              {
+                "key": "sec-fetch-mode",
+                "value": "cors"
+              },
+              {
+                "key": "sec-fetch-site",
+                "value": "same-origin"
+              },
+              {
+                "key": "user-agent",
+                "value": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36"
+              },
+              {
+                "key": "x-api-key",
+                "value": "{{metabase_api_key}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"ignore_cache\": false,\n    \"collection_preview\": false,\n    \"parameters\": [\n        {\n            \"id\": \"ee0480ec-a3b5-467e-99d6-08406b632d79\",\n            \"type\": \"string/=\",\n            \"value\": null,\n            \"target\": [\n                \"variable\",\n                [\n                    \"template-tag\",\n                    \"store_id\"\n                ]\n            ]\n        },\n        {\n            \"id\": \"46824bda-623e-4f60-81a2-6b843ca7aa26\",\n            \"type\": \"date/single\",\n            \"value\": null,\n            \"target\": [\n                \"variable\",\n                [\n                    \"template-tag\",\n                    \"dispense_date\"\n                ]\n            ]\n        },\n        {\n            \"id\": \"54e1259d-17b5-4520-ae99-bb1ffd4ba661\",\n            \"type\": \"string/=\",\n            \"value\": null,\n            \"target\": [\n                \"variable\",\n                [\n                    \"template-tag\",\n                    \"location_name\"\n                ]\n            ]\n        },\n        {\n            \"id\": \"93a559ea-5f8f-437b-84aa-e4616e7b31cb\",\n            \"type\": \"number/=\",\n            \"value\": null,\n            \"target\": [\n                \"variable\",\n                [\n                    \"template-tag\",\n                    \"row_offset\"\n                ]\n            ]\n        }\n    ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://govt-staging-data.ohc.network/api/card/110/query/json",
+              "protocol": "https",
+              "host": [
+                "govt-staging-data",
+                "ohc",
+                "network"
+              ],
+              "path": [
+                "api",
+                "card",
+                "110",
+                "query",
+                "json"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Active DDC Issue Details (Patient and Drug Level)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "accept-language",
+                    "value": "en-US,en;q=0.9,am;q=0.8,ar;q=0.7"
+                  },
+                  {
+                    "key": "cache-control",
+                    "value": "no-cache"
+                  },
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "origin",
+                    "value": "https://govt-staging-data.ohc.network"
+                  },
+                  {
+                    "key": "pragma",
+                    "value": "no-cache"
+                  },
+                  {
+                    "key": "priority",
+                    "value": "u=1, i"
+                  },
+                  {
+                    "key": "referer",
+                    "value": "https://govt-staging-data.ohc.network/dashboard/9-dvdms-stock-kpis-final-export-6-nov?date=2026-11-06&location=&store_id="
+                  },
+                  {
+                    "key": "sec-ch-ua",
+                    "value": "\"Not-A.Brand\";v=\"99\", \"Google Chrome\";v=\"157\", \"Chromium\";v=\"157\""
+                  },
+                  {
+                    "key": "sec-ch-ua-mobile",
+                    "value": "?0"
+                  },
+                  {
+                    "key": "sec-ch-ua-platform",
+                    "value": "\"macOS\""
+                  },
+                  {
+                    "key": "sec-fetch-dest",
+                    "value": "empty"
+                  },
+                  {
+                    "key": "sec-fetch-mode",
+                    "value": "cors"
+                  },
+                  {
+                    "key": "sec-fetch-site",
+                    "value": "same-origin"
+                  },
+                  {
+                    "key": "user-agent",
+                    "value": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36"
+                  },
+                  {
+                    "key": "x-api-key",
+                    "value": "{{metabase_api_key}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"ignore_cache\": false,\n    \"collection_preview\": false,\n    \"parameters\": [\n        {\n            \"id\": \"ee0480ec-a3b5-467e-99d6-08406b632d79\",\n            \"type\": \"string/=\",\n            \"value\": null,\n            \"target\": [\n                \"variable\",\n                [\n                    \"template-tag\",\n                    \"store_id\"\n                ]\n            ]\n        },\n        {\n            \"id\": \"46824bda-623e-4f60-81a2-6b843ca7aa26\",\n            \"type\": \"date/single\",\n            \"value\": null,\n            \"target\": [\n                \"variable\",\n                [\n                    \"template-tag\",\n                    \"dispense_date\"\n                ]\n            ]\n        },\n        {\n            \"id\": \"54e1259d-17b5-4520-ae99-bb1ffd4ba661\",\n            \"type\": \"string/=\",\n            \"value\": null,\n            \"target\": [\n                \"variable\",\n                [\n                    \"template-tag\",\n                    \"location_name\"\n                ]\n            ]\n        },\n        {\n            \"id\": \"93a559ea-5f8f-437b-84aa-e4616e7b31cb\",\n            \"type\": \"number/=\",\n            \"value\": null,\n            \"target\": [\n                \"variable\",\n                [\n                    \"template-tag\",\n                    \"row_offset\"\n                ]\n            ]\n        }\n    ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://govt-staging-data.ohc.network/api/card/110/query/json",
+                  "protocol": "https",
+                  "host": [
+                    "govt-staging-data",
+                    "ohc",
+                    "network"
+                  ],
+                  "path": [
+                    "api",
+                    "card",
+                    "110",
+                    "query",
+                    "json"
+                  ]
+                }
+              },
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": ":status",
+                  "value": "200"
+                },
+                {
+                  "key": "date",
+                  "value": "Fri, 04 Dec 2026 11:43:11 GMT"
+                },
+                {
+                  "key": "x-frame-options",
+                  "value": "DENY"
+                },
+                {
+                  "key": "access-control-allow-headers",
+                  "value": "*"
+                },
+                {
+                  "key": "access-control-max-age",
+                  "value": "60"
+                },
+                {
+                  "key": "x-accel-buffering",
+                  "value": "no"
+                },
+                {
+                  "key": "last-modified",
+                  "value": "Fri, 4 Dec 2026 11:43:11 GMT"
+                },
+                {
+                  "key": "strict-transport-security",
+                  "value": "max-age=31536000"
+                },
+                {
+                  "key": "content-disposition",
+                  "value": "attachment; filename=\"active_ddc_issue_details__patient_and_drug_level__2026-12-04T11:43:11.711307403Z.json\""
+                },
+                {
+                  "key": "x-permitted-cross-domain-policies",
+                  "value": "none"
+                },
+                {
+                  "key": "cache-control",
+                  "value": "max-age=0, no-cache, must-revalidate, proxy-revalidate"
+                },
+                {
+                  "key": "access-control-expose-headers",
+                  "value": "Content-Disposition, X-Metabase-Anti-CSRF-Token, X-Metabase-Version, Mcp-Session-Id"
+                },
+                {
+                  "key": "x-content-type-options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "content-security-policy",
+                  "value": "font-src 'self' data:; style-src-attr 'self'; script-src 'self'  https://maps.google.com https://accounts.google.com    'sha256-LA5mdST1QDA0fquG76YkazHwxyJuexVL1qE0ApUDMuU=' 'sha256-isH538cVBUY8IMlGYGbWtBwr+cGqkc4mN6nLcA7lUjE=' 'sha256-3N2Z+Nu++/yNMVHIl863JigVmt2Nr9gt2doEMJT2Wzk='; style-src 'self' 'nonce-cnYTkWIUV6'    https://accounts.google.com; manifest-src 'self'; connect-src 'self' https://accounts.google.com metabase.us10.list-manage.com    ; img-src * 'self' data:; frame-src 'self' https://www.metabase.com/ https://metabase.com/ youtube.com *.youtube.com youtu.be *.youtu.be loom.com *.loom.com vimeo.com *.vimeo.com docs.google.com calendar.google.com airtable.com *.airtable.com typeform.com *.typeform.com canva.com *.canva.com codepen.io *.codepen.io figma.com *.figma.com grafana.com *.grafana.com miro.com *.miro.com excalidraw.com *.excalidraw.com notion.com *.notion.com atlassian.com *.atlassian.com trello.com *.trello.com asana.com *.asana.com gist.github.com linkedin.com *.linkedin.com twitter.com *.twitter.com x.com *.x.com; default-src 'none'; media-src www.metabase.com; child-src 'self' https://accounts.google.com;  frame-ancestors 'none';"
+                },
+                {
+                  "key": "x-metabase-version",
+                  "value": "v0.64.6.3"
+                },
+                {
+                  "key": "content-type",
+                  "value": "application/json;charset=utf-8"
+                },
+                {
+                  "key": "content-encoding",
+                  "value": "gzip"
+                },
+                {
+                  "key": "expires",
+                  "value": "Tue, 03 Jul 2001 06:00:00 GMT"
+                },
+                {
+                  "key": "access-control-allow-methods",
+                  "value": "*"
+                },
+                {
+                  "key": "via",
+                  "value": "1.1 google"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"STORE_ID\": \"99901223\",\n    \"STORE_TYPE\": null,\n    \"DDC_NAME\": \"Pharmacy\",\n    \"PRESCRIPTION_ID\": \"RX0001626000002\",\n    \"DISPENSE_DATE\": \"2026-12-04\",\n    \"PATIENT_UHID\": \"20260002375\",\n    \"ABHA_ID\": null,\n    \"DRUG_ID\": null,\n    \"PATIENT_WISE_DRUG_SENT\": \"TAB PARACETAMOL 500 MG\",\n    \"DRUG_BRAND_DETAILS\": null,\n    \"BATCH_NUMBER\": \"BN26PAR0458\",\n    \"EXPIRY_DATE\": \"2029-10-31\",\n    \"SENT_COUNT\": 1,\n    \"STORES_AVAILABLE_STOCK\": 11,\n    \"QUANTITY_REQUESTED\": 3,\n    \"QUANTITY_SENT\": 3,\n    \"UPDATED_INVENTORY_QUANTITY\": 8\n  },\n  {\n    \"STORE_ID\": \"99901036\",\n    \"STORE_TYPE\": null,\n    \"DDC_NAME\": \"Pharmacy - Counter 1\",\n    \"PRESCRIPTION_ID\": \"RX0000926000007\",\n    \"DISPENSE_DATE\": \"2026-12-04\",\n    \"PATIENT_UHID\": \"20260002430\",\n    \"ABHA_ID\": \"91-2320-0601-5175\",\n    \"DRUG_ID\": \"10000624\",\n    \"PATIENT_WISE_DRUG_SENT\": \"Pantoprazole 40mg\",\n    \"DRUG_BRAND_DETAILS\": \"10100624\",\n    \"BATCH_NUMBER\": \"BN26PAN08122\",\n    \"EXPIRY_DATE\": \"2029-10-31\",\n    \"SENT_COUNT\": 1,\n    \"STORES_AVAILABLE_STOCK\": 100,\n    \"QUANTITY_REQUESTED\": 6,\n    \"QUANTITY_SENT\": 6,\n    \"UPDATED_INVENTORY_QUANTITY\": 94\n  },\n  {\n    \"STORE_ID\": \"99901036\",\n    \"STORE_TYPE\": null,\n    \"DDC_NAME\": \"Pharmacy - Counter 1\",\n    \"PRESCRIPTION_ID\": \"RX0000926000007\",\n    \"DISPENSE_DATE\": \"2026-12-04\",\n    \"PATIENT_UHID\": \"20260002430\",\n    \"ABHA_ID\": \"91-2320-0601-5175\",\n    \"DRUG_ID\": \"10000238\",\n    \"PATIENT_WISE_DRUG_SENT\": \"Paracetamol Tablet IP 500 mg\",\n    \"DRUG_BRAND_DETAILS\": \"10100238\",\n    \"BATCH_NUMBER\": \"BN26PAR0458\",\n    \"EXPIRY_DATE\": \"2029-10-31\",\n    \"SENT_COUNT\": 1,\n    \"STORES_AVAILABLE_STOCK\": 53,\n    \"QUANTITY_REQUESTED\": 3,\n    \"QUANTITY_SENT\": 3,\n    \"UPDATED_INVENTORY_QUANTITY\": 50\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Hospital Inventory Position (CARE System)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "accept",
+                "value": "application/json"
+              },
+              {
+                "key": "accept-language",
+                "value": "en-US,en;q=0.9,am;q=0.8,ar;q=0.7"
+              },
+              {
+                "key": "cache-control",
+                "value": "no-cache"
+              },
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "origin",
+                "value": "https://govt-staging-data.ohc.network"
+              },
+              {
+                "key": "pragma",
+                "value": "no-cache"
+              },
+              {
+                "key": "priority",
+                "value": "u=1, i"
+              },
+              {
+                "key": "referer",
+                "value": "https://govt-staging-data.ohc.network/dashboard/9-dvdms-stock-kpis-final-export-6-nov?date=2026-11-06&location=&store_id="
+              },
+              {
+                "key": "sec-ch-ua",
+                "value": "\"Not-A.Brand\";v=\"99\", \"Google Chrome\";v=\"157\", \"Chromium\";v=\"157\""
+              },
+              {
+                "key": "sec-ch-ua-mobile",
+                "value": "?0"
+              },
+              {
+                "key": "sec-ch-ua-platform",
+                "value": "\"macOS\""
+              },
+              {
+                "key": "sec-fetch-dest",
+                "value": "empty"
+              },
+              {
+                "key": "sec-fetch-mode",
+                "value": "cors"
+              },
+              {
+                "key": "sec-fetch-site",
+                "value": "same-origin"
+              },
+              {
+                "key": "user-agent",
+                "value": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36"
+              },
+              {
+                "key": "x-api-key",
+                "value": "{{metabase_api_key}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"ignore_cache\": false,\n    \"collection_preview\": false,\n    \"parameters\": [\n        {\n            \"id\": \"f9359640-c042-4ac0-bf00-a2c22a74f3aa\",\n            \"type\": \"string/=\",\n            \"value\": null,\n            \"target\": [\n                \"variable\",\n                [\n                    \"template-tag\",\n                    \"store_id\"\n                ]\n            ]\n        },\n        {\n            \"id\": \"f4ac67fe-f5d7-415e-af85-77dbfab7ded8\",\n            \"type\": \"date/single\",\n            \"value\": null,\n            \"target\": [\n                \"variable\",\n                [\n                    \"template-tag\",\n                    \"report_date\"\n                ]\n            ]\n        },\n        {\n            \"id\": \"e602a088-bc37-4b85-bdf4-91a89761f76f\",\n            \"type\": \"number/=\",\n            \"value\": null,\n            \"target\": [\n                \"variable\",\n                [\n                    \"template-tag\",\n                    \"row_offset\"\n                ]\n            ]\n        }\n    ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://govt-staging-data.ohc.network/api/card/111/query/json",
+              "protocol": "https",
+              "host": [
+                "govt-staging-data",
+                "ohc",
+                "network"
+              ],
+              "path": [
+                "api",
+                "card",
+                "111",
+                "query",
+                "json"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Hospital Inventory Position (CARE System)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "accept-language",
+                    "value": "en-US,en;q=0.9,am;q=0.8,ar;q=0.7"
+                  },
+                  {
+                    "key": "cache-control",
+                    "value": "no-cache"
+                  },
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "origin",
+                    "value": "https://govt-staging-data.ohc.network"
+                  },
+                  {
+                    "key": "pragma",
+                    "value": "no-cache"
+                  },
+                  {
+                    "key": "priority",
+                    "value": "u=1, i"
+                  },
+                  {
+                    "key": "referer",
+                    "value": "https://govt-staging-data.ohc.network/dashboard/9-dvdms-stock-kpis-final-export-6-nov?date=2026-11-06&location=&store_id="
+                  },
+                  {
+                    "key": "sec-ch-ua",
+                    "value": "\"Not-A.Brand\";v=\"99\", \"Google Chrome\";v=\"157\", \"Chromium\";v=\"157\""
+                  },
+                  {
+                    "key": "sec-ch-ua-mobile",
+                    "value": "?0"
+                  },
+                  {
+                    "key": "sec-ch-ua-platform",
+                    "value": "\"macOS\""
+                  },
+                  {
+                    "key": "sec-fetch-dest",
+                    "value": "empty"
+                  },
+                  {
+                    "key": "sec-fetch-mode",
+                    "value": "cors"
+                  },
+                  {
+                    "key": "sec-fetch-site",
+                    "value": "same-origin"
+                  },
+                  {
+                    "key": "user-agent",
+                    "value": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36"
+                  },
+                  {
+                    "key": "x-api-key",
+                    "value": "{{metabase_api_key}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"ignore_cache\": false,\n    \"collection_preview\": false,\n    \"parameters\": [\n        {\n            \"id\": \"f9359640-c042-4ac0-bf00-a2c22a74f3aa\",\n            \"type\": \"string/=\",\n            \"value\": null,\n            \"target\": [\n                \"variable\",\n                [\n                    \"template-tag\",\n                    \"store_id\"\n                ]\n            ]\n        },\n        {\n            \"id\": \"f4ac67fe-f5d7-415e-af85-77dbfab7ded8\",\n            \"type\": \"date/single\",\n            \"value\": null,\n            \"target\": [\n                \"variable\",\n                [\n                    \"template-tag\",\n                    \"report_date\"\n                ]\n            ]\n        },\n        {\n            \"id\": \"e602a088-bc37-4b85-bdf4-91a89761f76f\",\n            \"type\": \"number/=\",\n            \"value\": null,\n            \"target\": [\n                \"variable\",\n                [\n                    \"template-tag\",\n                    \"row_offset\"\n                ]\n            ]\n        }\n    ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://govt-staging-data.ohc.network/api/card/111/query/json",
+                  "protocol": "https",
+                  "host": [
+                    "govt-staging-data",
+                    "ohc",
+                    "network"
+                  ],
+                  "path": [
+                    "api",
+                    "card",
+                    "111",
+                    "query",
+                    "json"
+                  ]
+                }
+              },
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": ":status",
+                  "value": "200"
+                },
+                {
+                  "key": "date",
+                  "value": "Fri, 04 Dec 2026 11:43:44 GMT"
+                },
+                {
+                  "key": "x-frame-options",
+                  "value": "DENY"
+                },
+                {
+                  "key": "access-control-allow-headers",
+                  "value": "*"
+                },
+                {
+                  "key": "access-control-max-age",
+                  "value": "60"
+                },
+                {
+                  "key": "x-accel-buffering",
+                  "value": "no"
+                },
+                {
+                  "key": "last-modified",
+                  "value": "Fri, 4 Dec 2026 11:43:44 GMT"
+                },
+                {
+                  "key": "strict-transport-security",
+                  "value": "max-age=31536000"
+                },
+                {
+                  "key": "content-disposition",
+                  "value": "attachment; filename=\"hospital_inventory_position__care_system__2026-12-04T11:43:44.185205079Z.json\""
+                },
+                {
+                  "key": "x-permitted-cross-domain-policies",
+                  "value": "none"
+                },
+                {
+                  "key": "cache-control",
+                  "value": "max-age=0, no-cache, must-revalidate, proxy-revalidate"
+                },
+                {
+                  "key": "access-control-expose-headers",
+                  "value": "Content-Disposition, X-Metabase-Anti-CSRF-Token, X-Metabase-Version, Mcp-Session-Id"
+                },
+                {
+                  "key": "x-content-type-options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "content-security-policy",
+                  "value": "font-src 'self' data:; style-src-attr 'self'; script-src 'self'  https://maps.google.com https://accounts.google.com    'sha256-LA5mdST1QDA0fquG76YkazHwxyJuexVL1qE0ApUDMuU=' 'sha256-isH538cVBUY8IMlGYGbWtBwr+cGqkc4mN6nLcA7lUjE=' 'sha256-3N2Z+Nu++/yNMVHIl863JigVmt2Nr9gt2doEMJT2Wzk='; style-src 'self' 'nonce-45TLRtqzfC'    https://accounts.google.com; manifest-src 'self'; connect-src 'self' https://accounts.google.com metabase.us10.list-manage.com    ; img-src * 'self' data:; frame-src 'self' https://www.metabase.com/ https://metabase.com/ youtube.com *.youtube.com youtu.be *.youtu.be loom.com *.loom.com vimeo.com *.vimeo.com docs.google.com calendar.google.com airtable.com *.airtable.com typeform.com *.typeform.com canva.com *.canva.com codepen.io *.codepen.io figma.com *.figma.com grafana.com *.grafana.com miro.com *.miro.com excalidraw.com *.excalidraw.com notion.com *.notion.com atlassian.com *.atlassian.com trello.com *.trello.com asana.com *.asana.com gist.github.com linkedin.com *.linkedin.com twitter.com *.twitter.com x.com *.x.com; default-src 'none'; media-src www.metabase.com; child-src 'self' https://accounts.google.com;  frame-ancestors 'none';"
+                },
+                {
+                  "key": "x-metabase-version",
+                  "value": "v0.64.6.3"
+                },
+                {
+                  "key": "content-type",
+                  "value": "application/json;charset=utf-8"
+                },
+                {
+                  "key": "content-encoding",
+                  "value": "gzip"
+                },
+                {
+                  "key": "expires",
+                  "value": "Tue, 03 Jul 2001 06:00:00 GMT"
+                },
+                {
+                  "key": "access-control-allow-methods",
+                  "value": "*"
+                },
+                {
+                  "key": "via",
+                  "value": "1.1 google"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"STORE_ID\": \"99901036\",\n    \"STORE_NAME\": \"Ramghar_DH\",\n    \"DISTRICT_NAME\": \"Ramgarh\",\n    \"DRUG_ITEM_ID\": \"10000624\",\n    \"DRUG_ITEM_NAME\": \"Pantoprazole 40mg Tablet(40 Mg),Tablet\",\n    \"AVAILABLE_MAIN_STORE_QTY\": 188,\n    \"AVAILABLE_SUBSTORE_QTY\": 94,\n    \"AVAILABLE_INHAND_QTY\": 282\n  },\n  {\n    \"STORE_ID\": \"99901036\",\n    \"STORE_NAME\": \"Ramghar_DH\",\n    \"DISTRICT_NAME\": \"Ramgarh\",\n    \"DRUG_ITEM_ID\": \"10000238\",\n    \"DRUG_ITEM_NAME\": \"Paracetamol 500 Mg Tablet(500 Mg),Tablet\",\n    \"AVAILABLE_MAIN_STORE_QTY\": 104,\n    \"AVAILABLE_SUBSTORE_QTY\": 140,\n    \"AVAILABLE_INHAND_QTY\": 244\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Drug Receipt, Patient Dispensing and Available Inventory",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "accept",
+                "value": "application/json"
+              },
+              {
+                "key": "accept-language",
+                "value": "en-US,en;q=0.9,am;q=0.8,ar;q=0.7"
+              },
+              {
+                "key": "cache-control",
+                "value": "no-cache"
+              },
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "origin",
+                "value": "https://govt-staging-data.ohc.network"
+              },
+              {
+                "key": "pragma",
+                "value": "no-cache"
+              },
+              {
+                "key": "priority",
+                "value": "u=1, i"
+              },
+              {
+                "key": "referer",
+                "value": "https://govt-staging-data.ohc.network/dashboard/9-dvdms-stock-kpis-final-export-6-nov?date=2026-11-06&location=&store_id="
+              },
+              {
+                "key": "sec-ch-ua",
+                "value": "\"Not-A.Brand\";v=\"99\", \"Google Chrome\";v=\"157\", \"Chromium\";v=\"157\""
+              },
+              {
+                "key": "sec-ch-ua-mobile",
+                "value": "?0"
+              },
+              {
+                "key": "sec-ch-ua-platform",
+                "value": "\"macOS\""
+              },
+              {
+                "key": "sec-fetch-dest",
+                "value": "empty"
+              },
+              {
+                "key": "sec-fetch-mode",
+                "value": "cors"
+              },
+              {
+                "key": "sec-fetch-site",
+                "value": "same-origin"
+              },
+              {
+                "key": "user-agent",
+                "value": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36"
+              },
+              {
+                "key": "x-api-key",
+                "value": "{{metabase_api_key}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"ignore_cache\": false,\n    \"collection_preview\": false,\n    \"parameters\": [\n  {\n    \"id\": \"ec83d64b-1511-4a81-8f2c-195b5ede4bd7\",\n    \"type\": \"string/=\",\n    \"value\": null,\n    \"target\": [\n      \"variable\",\n      [\n        \"template-tag\",\n        \"store_id\"\n      ]\n    ]\n  },\n  {\n    \"id\": \"7a551701-3e59-4f67-baa9-bb21e3544e52\",\n    \"type\": \"date/single\",\n    \"value\": null,\n    \"target\": [\n      \"variable\",\n      [\n        \"template-tag\",\n        \"report_date\"\n      ]\n    ]\n  },\n  {\n    \"id\": \"008ada7e-25cd-41dc-b8bc-8f1b9263e10f\",\n    \"type\": \"number/=\",\n    \"value\": null,\n    \"target\": [\n      \"variable\",\n      [\n        \"template-tag\",\n        \"row_offset\"\n      ]\n    ]\n  }\n]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://govt-staging-data.ohc.network/api/card/112/query/json",
+              "protocol": "https",
+              "host": [
+                "govt-staging-data",
+                "ohc",
+                "network"
+              ],
+              "path": [
+                "api",
+                "card",
+                "112",
+                "query",
+                "json"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Drug Receipt, Patient Dispensing and Available Inventory",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "accept-language",
+                    "value": "en-US,en;q=0.9,am;q=0.8,ar;q=0.7"
+                  },
+                  {
+                    "key": "cache-control",
+                    "value": "no-cache"
+                  },
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "origin",
+                    "value": "https://govt-staging-data.ohc.network"
+                  },
+                  {
+                    "key": "pragma",
+                    "value": "no-cache"
+                  },
+                  {
+                    "key": "priority",
+                    "value": "u=1, i"
+                  },
+                  {
+                    "key": "referer",
+                    "value": "https://govt-staging-data.ohc.network/dashboard/9-dvdms-stock-kpis-final-export-6-nov?date=2026-11-06&location=&store_id="
+                  },
+                  {
+                    "key": "sec-ch-ua",
+                    "value": "\"Not-A.Brand\";v=\"99\", \"Google Chrome\";v=\"157\", \"Chromium\";v=\"157\""
+                  },
+                  {
+                    "key": "sec-ch-ua-mobile",
+                    "value": "?0"
+                  },
+                  {
+                    "key": "sec-ch-ua-platform",
+                    "value": "\"macOS\""
+                  },
+                  {
+                    "key": "sec-fetch-dest",
+                    "value": "empty"
+                  },
+                  {
+                    "key": "sec-fetch-mode",
+                    "value": "cors"
+                  },
+                  {
+                    "key": "sec-fetch-site",
+                    "value": "same-origin"
+                  },
+                  {
+                    "key": "user-agent",
+                    "value": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36"
+                  },
+                  {
+                    "key": "x-api-key",
+                    "value": "{{metabase_api_key}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"ignore_cache\": false,\n    \"collection_preview\": false,\n    \"parameters\": [\n  {\n    \"id\": \"ec83d64b-1511-4a81-8f2c-195b5ede4bd7\",\n    \"type\": \"string/=\",\n    \"value\": null,\n    \"target\": [\n      \"variable\",\n      [\n        \"template-tag\",\n        \"store_id\"\n      ]\n    ]\n  },\n  {\n    \"id\": \"7a551701-3e59-4f67-baa9-bb21e3544e52\",\n    \"type\": \"date/single\",\n    \"value\": null,\n    \"target\": [\n      \"variable\",\n      [\n        \"template-tag\",\n        \"report_date\"\n      ]\n    ]\n  },\n  {\n    \"id\": \"008ada7e-25cd-41dc-b8bc-8f1b9263e10f\",\n    \"type\": \"number/=\",\n    \"value\": null,\n    \"target\": [\n      \"variable\",\n      [\n        \"template-tag\",\n        \"row_offset\"\n      ]\n    ]\n  }\n]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://govt-staging-data.ohc.network/api/card/112/query/json",
+                  "protocol": "https",
+                  "host": [
+                    "govt-staging-data",
+                    "ohc",
+                    "network"
+                  ],
+                  "path": [
+                    "api",
+                    "card",
+                    "112",
+                    "query",
+                    "json"
+                  ]
+                }
+              },
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": ":status",
+                  "value": "200"
+                },
+                {
+                  "key": "date",
+                  "value": "Fri, 04 Dec 2026 11:44:54 GMT"
+                },
+                {
+                  "key": "x-frame-options",
+                  "value": "DENY"
+                },
+                {
+                  "key": "access-control-allow-headers",
+                  "value": "*"
+                },
+                {
+                  "key": "access-control-max-age",
+                  "value": "60"
+                },
+                {
+                  "key": "x-accel-buffering",
+                  "value": "no"
+                },
+                {
+                  "key": "last-modified",
+                  "value": "Fri, 4 Dec 2026 11:44:54 GMT"
+                },
+                {
+                  "key": "strict-transport-security",
+                  "value": "max-age=31536000"
+                },
+                {
+                  "key": "content-disposition",
+                  "value": "attachment; filename=\"drug_receipt__patient_dispensing_and_available_inventory_2026-12-04T11:44:54.183937707Z.json\""
+                },
+                {
+                  "key": "x-permitted-cross-domain-policies",
+                  "value": "none"
+                },
+                {
+                  "key": "cache-control",
+                  "value": "max-age=0, no-cache, must-revalidate, proxy-revalidate"
+                },
+                {
+                  "key": "access-control-expose-headers",
+                  "value": "Content-Disposition, X-Metabase-Anti-CSRF-Token, X-Metabase-Version, Mcp-Session-Id"
+                },
+                {
+                  "key": "x-content-type-options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "content-security-policy",
+                  "value": "font-src 'self' data:; style-src-attr 'self'; script-src 'self'  https://maps.google.com https://accounts.google.com    'sha256-LA5mdST1QDA0fquG76YkazHwxyJuexVL1qE0ApUDMuU=' 'sha256-isH538cVBUY8IMlGYGbWtBwr+cGqkc4mN6nLcA7lUjE=' 'sha256-3N2Z+Nu++/yNMVHIl863JigVmt2Nr9gt2doEMJT2Wzk='; style-src 'self' 'nonce-gIvxLMUhm3'    https://accounts.google.com; manifest-src 'self'; connect-src 'self' https://accounts.google.com metabase.us10.list-manage.com    ; img-src * 'self' data:; frame-src 'self' https://www.metabase.com/ https://metabase.com/ youtube.com *.youtube.com youtu.be *.youtu.be loom.com *.loom.com vimeo.com *.vimeo.com docs.google.com calendar.google.com airtable.com *.airtable.com typeform.com *.typeform.com canva.com *.canva.com codepen.io *.codepen.io figma.com *.figma.com grafana.com *.grafana.com miro.com *.miro.com excalidraw.com *.excalidraw.com notion.com *.notion.com atlassian.com *.atlassian.com trello.com *.trello.com asana.com *.asana.com gist.github.com linkedin.com *.linkedin.com twitter.com *.twitter.com x.com *.x.com; default-src 'none'; media-src www.metabase.com; child-src 'self' https://accounts.google.com;  frame-ancestors 'none';"
+                },
+                {
+                  "key": "x-metabase-version",
+                  "value": "v0.64.6.3"
+                },
+                {
+                  "key": "content-type",
+                  "value": "application/json;charset=utf-8"
+                },
+                {
+                  "key": "content-encoding",
+                  "value": "gzip"
+                },
+                {
+                  "key": "expires",
+                  "value": "Tue, 03 Jul 2001 06:00:00 GMT"
+                },
+                {
+                  "key": "access-control-allow-methods",
+                  "value": "*"
+                },
+                {
+                  "key": "via",
+                  "value": "1.1 google"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"STORE_ID\": \"99901223\",\n    \"STORE_NAME\": \"Gola_Chc\",\n    \"PARENT_STORE_ID\": \"99901012\",\n    \"PARENT_STORE_NAME\": \"Ramgarh_DWH\",\n    \"DRUG_ID\": \"10000624\",\n    \"DRUG_NAME\": \"Pantoprazole 40mg Tablet\",\n    \"QUANTITY_RECEIVED_FROM_DVDMS\": 10,\n    \"QUANTITY_ISSUED_TO_PATIENTS\": 0,\n    \"AVAILABLE_QUANTITY_IN_CARE\": 0\n  },\n  {\n    \"STORE_ID\": \"99901223\",\n    \"STORE_NAME\": \"Gola_Chc\",\n    \"PARENT_STORE_ID\": \"99901012\",\n    \"PARENT_STORE_NAME\": \"Ramgarh_DWH\",\n    \"DRUG_ID\": \"10000238\",\n    \"DRUG_NAME\": \"Paracetamol 500 Mg Tablet [UD0687]\",\n    \"QUANTITY_RECEIVED_FROM_DVDMS\": 106,\n    \"QUANTITY_ISSUED_TO_PATIENTS\": 0,\n    \"AVAILABLE_QUANTITY_IN_CARE\": 0\n  },\n  {\n    \"STORE_ID\": \"99901223\",\n    \"STORE_NAME\": \"Gola_Chc\",\n    \"PARENT_STORE_ID\": \"99901012\",\n    \"PARENT_STORE_NAME\": \"Ramgarh_DWH\",\n    \"DRUG_ID\": \"10000881\",\n    \"DRUG_NAME\": \"Paracetamol suppository Tab 100 mg(100 Mg)\",\n    \"QUANTITY_RECEIVED_FROM_DVDMS\": 0,\n    \"QUANTITY_ISSUED_TO_PATIENTS\": 0,\n    \"AVAILABLE_QUANTITY_IN_CARE\": 18\n  },\n  {\n    \"STORE_ID\": \"99901068\",\n    \"STORE_NAME\": \"Mandu_Chc\",\n    \"PARENT_STORE_ID\": \"99901012\",\n    \"PARENT_STORE_NAME\": \"Ramgarh_DWH\",\n    \"DRUG_ID\": \"10000238\",\n    \"DRUG_NAME\": \"Paracetamol 500 Mg Tablet(500 Mg),Tablet\",\n    \"QUANTITY_RECEIVED_FROM_DVDMS\": 10,\n    \"QUANTITY_ISSUED_TO_PATIENTS\": 0,\n    \"AVAILABLE_QUANTITY_IN_CARE\": 0\n  },\n  {\n    \"STORE_ID\": \"99901036\",\n    \"STORE_NAME\": \"Ramghar_DH\",\n    \"PARENT_STORE_ID\": \"99901012\",\n    \"PARENT_STORE_NAME\": \"Ramgarh_DWH\",\n    \"DRUG_ID\": \"10000624\",\n    \"DRUG_NAME\": \"Pantoprazole 40mg Tablet(40 Mg),Tablet\",\n    \"QUANTITY_RECEIVED_FROM_DVDMS\": 298,\n    \"QUANTITY_ISSUED_TO_PATIENTS\": 16,\n    \"AVAILABLE_QUANTITY_IN_CARE\": 282\n  },\n  {\n    \"STORE_ID\": \"99901036\",\n    \"STORE_NAME\": \"Ramghar_DH\",\n    \"PARENT_STORE_ID\": \"99901012\",\n    \"PARENT_STORE_NAME\": \"Ramgarh_DWH\",\n    \"DRUG_ID\": \"10000238\",\n    \"DRUG_NAME\": \"Paracetamol 500 Mg Tablet(500 Mg),Tablet\",\n    \"QUANTITY_RECEIVED_FROM_DVDMS\": 305,\n    \"QUANTITY_ISSUED_TO_PATIENTS\": 61,\n    \"AVAILABLE_QUANTITY_IN_CARE\": 244\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Internal Transfers",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "accept",
+                "value": "application/json"
+              },
+              {
+                "key": "accept-language",
+                "value": "en-US,en;q=0.9,am;q=0.8,ar;q=0.7"
+              },
+              {
+                "key": "cache-control",
+                "value": "no-cache"
+              },
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "origin",
+                "value": "https://govt-staging-data.ohc.network"
+              },
+              {
+                "key": "pragma",
+                "value": "no-cache"
+              },
+              {
+                "key": "priority",
+                "value": "u=1, i"
+              },
+              {
+                "key": "referer",
+                "value": "https://govt-staging-data.ohc.network/dashboard/9-dvdms-stock-kpis-final-export-6-nov?date=2026-11-06&location=&store_id="
+              },
+              {
+                "key": "sec-ch-ua",
+                "value": "\"Not-A.Brand\";v=\"99\", \"Google Chrome\";v=\"157\", \"Chromium\";v=\"157\""
+              },
+              {
+                "key": "sec-ch-ua-mobile",
+                "value": "?0"
+              },
+              {
+                "key": "sec-ch-ua-platform",
+                "value": "\"macOS\""
+              },
+              {
+                "key": "sec-fetch-dest",
+                "value": "empty"
+              },
+              {
+                "key": "sec-fetch-mode",
+                "value": "cors"
+              },
+              {
+                "key": "sec-fetch-site",
+                "value": "same-origin"
+              },
+              {
+                "key": "user-agent",
+                "value": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36"
+              },
+              {
+                "key": "x-api-key",
+                "value": "{{metabase_api_key}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"ignore_cache\": false,\n    \"collection_preview\": false,\n    \"parameters\": [\n  {\n    \"id\": \"995b2b15-9436-430f-98bd-0bf0ab96b2f1\",\n    \"type\": \"string/=\",\n    \"value\": null,\n    \"target\": [\n      \"variable\",\n      [\n        \"template-tag\",\n        \"store_id\"\n      ]\n    ]\n  },\n  {\n    \"id\": \"d9282c6d-a50b-48bc-baae-580fbcb4dc21\",\n    \"type\": \"date/single\",\n    \"value\": null,\n    \"target\": [\n      \"variable\",\n      [\n        \"template-tag\",\n        \"transfer_date\"\n      ]\n    ]\n  },\n  {\n    \"id\": \"ee77b6b5-71e3-4e74-8dd5-41a200d0c8aa\",\n    \"type\": \"string/=\",\n    \"value\": null,\n    \"target\": [\n      \"variable\",\n      [\n        \"template-tag\",\n        \"location_name\"\n      ]\n    ]\n  },\n  {\n    \"id\": \"8ca32577-f230-4ce1-b0f8-75963d85c437\",\n    \"type\": \"number/=\",\n    \"value\": null,\n    \"target\": [\n      \"variable\",\n      [\n        \"template-tag\",\n        \"row_offset\"\n      ]\n    ]\n  }\n]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://govt-staging-data.ohc.network/api/card/113/query/json",
+              "protocol": "https",
+              "host": [
+                "govt-staging-data",
+                "ohc",
+                "network"
+              ],
+              "path": [
+                "api",
+                "card",
+                "113",
+                "query",
+                "json"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Internal Transfers",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "accept-language",
+                    "value": "en-US,en;q=0.9,am;q=0.8,ar;q=0.7"
+                  },
+                  {
+                    "key": "cache-control",
+                    "value": "no-cache"
+                  },
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "origin",
+                    "value": "https://govt-staging-data.ohc.network"
+                  },
+                  {
+                    "key": "pragma",
+                    "value": "no-cache"
+                  },
+                  {
+                    "key": "priority",
+                    "value": "u=1, i"
+                  },
+                  {
+                    "key": "referer",
+                    "value": "https://govt-staging-data.ohc.network/dashboard/9-dvdms-stock-kpis-final-export-6-nov?date=2026-11-06&location=&store_id="
+                  },
+                  {
+                    "key": "sec-ch-ua",
+                    "value": "\"Not-A.Brand\";v=\"99\", \"Google Chrome\";v=\"157\", \"Chromium\";v=\"157\""
+                  },
+                  {
+                    "key": "sec-ch-ua-mobile",
+                    "value": "?0"
+                  },
+                  {
+                    "key": "sec-ch-ua-platform",
+                    "value": "\"macOS\""
+                  },
+                  {
+                    "key": "sec-fetch-dest",
+                    "value": "empty"
+                  },
+                  {
+                    "key": "sec-fetch-mode",
+                    "value": "cors"
+                  },
+                  {
+                    "key": "sec-fetch-site",
+                    "value": "same-origin"
+                  },
+                  {
+                    "key": "user-agent",
+                    "value": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36"
+                  },
+                  {
+                    "key": "x-api-key",
+                    "value": "{{metabase_api_key}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"ignore_cache\": false,\n    \"collection_preview\": false,\n    \"parameters\": [\n  {\n    \"id\": \"995b2b15-9436-430f-98bd-0bf0ab96b2f1\",\n    \"type\": \"string/=\",\n    \"value\": null,\n    \"target\": [\n      \"variable\",\n      [\n        \"template-tag\",\n        \"store_id\"\n      ]\n    ]\n  },\n  {\n    \"id\": \"d9282c6d-a50b-48bc-baae-580fbcb4dc21\",\n    \"type\": \"date/single\",\n    \"value\": null,\n    \"target\": [\n      \"variable\",\n      [\n        \"template-tag\",\n        \"transfer_date\"\n      ]\n    ]\n  },\n  {\n    \"id\": \"ee77b6b5-71e3-4e74-8dd5-41a200d0c8aa\",\n    \"type\": \"string/=\",\n    \"value\": null,\n    \"target\": [\n      \"variable\",\n      [\n        \"template-tag\",\n        \"location_name\"\n      ]\n    ]\n  },\n  {\n    \"id\": \"8ca32577-f230-4ce1-b0f8-75963d85c437\",\n    \"type\": \"number/=\",\n    \"value\": null,\n    \"target\": [\n      \"variable\",\n      [\n        \"template-tag\",\n        \"row_offset\"\n      ]\n    ]\n  }\n]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://govt-staging-data.ohc.network/api/card/113/query/json",
+                  "protocol": "https",
+                  "host": [
+                    "govt-staging-data",
+                    "ohc",
+                    "network"
+                  ],
+                  "path": [
+                    "api",
+                    "card",
+                    "113",
+                    "query",
+                    "json"
+                  ]
+                }
+              },
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": ":status",
+                  "value": "200"
+                },
+                {
+                  "key": "date",
+                  "value": "Fri, 04 Dec 2026 11:45:18 GMT"
+                },
+                {
+                  "key": "x-frame-options",
+                  "value": "DENY"
+                },
+                {
+                  "key": "access-control-allow-headers",
+                  "value": "*"
+                },
+                {
+                  "key": "access-control-max-age",
+                  "value": "60"
+                },
+                {
+                  "key": "x-accel-buffering",
+                  "value": "no"
+                },
+                {
+                  "key": "last-modified",
+                  "value": "Fri, 4 Dec 2026 11:45:18 GMT"
+                },
+                {
+                  "key": "strict-transport-security",
+                  "value": "max-age=31536000"
+                },
+                {
+                  "key": "content-disposition",
+                  "value": "attachment; filename=\"internal_transfers_2026-12-04T11:45:18.391496009Z.json\""
+                },
+                {
+                  "key": "x-permitted-cross-domain-policies",
+                  "value": "none"
+                },
+                {
+                  "key": "cache-control",
+                  "value": "max-age=0, no-cache, must-revalidate, proxy-revalidate"
+                },
+                {
+                  "key": "access-control-expose-headers",
+                  "value": "Content-Disposition, X-Metabase-Anti-CSRF-Token, X-Metabase-Version, Mcp-Session-Id"
+                },
+                {
+                  "key": "x-content-type-options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "content-security-policy",
+                  "value": "font-src 'self' data:; style-src-attr 'self'; script-src 'self'  https://maps.google.com https://accounts.google.com    'sha256-LA5mdST1QDA0fquG76YkazHwxyJuexVL1qE0ApUDMuU=' 'sha256-isH538cVBUY8IMlGYGbWtBwr+cGqkc4mN6nLcA7lUjE=' 'sha256-3N2Z+Nu++/yNMVHIl863JigVmt2Nr9gt2doEMJT2Wzk='; style-src 'self' 'nonce-ItKUiV6Goz'    https://accounts.google.com; manifest-src 'self'; connect-src 'self' https://accounts.google.com metabase.us10.list-manage.com    ; img-src * 'self' data:; frame-src 'self' https://www.metabase.com/ https://metabase.com/ youtube.com *.youtube.com youtu.be *.youtu.be loom.com *.loom.com vimeo.com *.vimeo.com docs.google.com calendar.google.com airtable.com *.airtable.com typeform.com *.typeform.com canva.com *.canva.com codepen.io *.codepen.io figma.com *.figma.com grafana.com *.grafana.com miro.com *.miro.com excalidraw.com *.excalidraw.com notion.com *.notion.com atlassian.com *.atlassian.com trello.com *.trello.com asana.com *.asana.com gist.github.com linkedin.com *.linkedin.com twitter.com *.twitter.com x.com *.x.com; default-src 'none'; media-src www.metabase.com; child-src 'self' https://accounts.google.com;  frame-ancestors 'none';"
+                },
+                {
+                  "key": "x-metabase-version",
+                  "value": "v0.64.6.3"
+                },
+                {
+                  "key": "content-type",
+                  "value": "application/json;charset=utf-8"
+                },
+                {
+                  "key": "content-encoding",
+                  "value": "gzip"
+                },
+                {
+                  "key": "expires",
+                  "value": "Tue, 03 Jul 2001 06:00:00 GMT"
+                },
+                {
+                  "key": "access-control-allow-methods",
+                  "value": "*"
+                },
+                {
+                  "key": "via",
+                  "value": "1.1 google"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"STORE_ID\": \"99901036\",\n    \"TRANSFER_DATE\": \"2026-12-04\",\n    \"FROM_STORE\": \"Pharmacy - Main Store\",\n    \"TO_STORE\": \"Pharmacy - Counter 1\",\n    \"PRODUCT\": \"Paracetamol Tablet IP 500 mg\",\n    \"DRUG_NAME\": \"Paracetamol 500 Mg Tablet(500 Mg),Tablet\",\n    \"QUANTITY\": 15,\n    \"BATCH_NO\": \"BN26PAR0458\",\n    \"EXPIRY\": \"2029-10-31\",\n    \"DRUG_ID\": \"10000238\",\n    \"DRUG_BRAND_ID\": \"10100238\",\n    \"FROM_STORE_INVENTORY_STOCK_COUNT_BEFORE_TRANSACTION\": 119,\n    \"FROM_STORE_INVENTORY_STOCK_COUNT_AFTER_TRANSACTION\": 104,\n    \"TO_STORE_INVENTORY_STOCK_COUNT_BEFORE_TRANSACTION\": 38,\n    \"TO_STORE_INVENTORY_STOCK_COUNT_AFTER_TRANSACTION\": 53\n  },\n  {\n    \"STORE_ID\": \"99901036\",\n    \"TRANSFER_DATE\": \"2026-12-04\",\n    \"FROM_STORE\": \"Pharmacy - Main Store\",\n    \"TO_STORE\": \"Pharmacy - Counter 1\",\n    \"PRODUCT\": \"Pantoprazole 40mg\",\n    \"DRUG_NAME\": \"Pantoprazole 40mg Tablet(40 Mg),Tablet\",\n    \"QUANTITY\": 10,\n    \"BATCH_NO\": \"BN26PAN08122\",\n    \"EXPIRY\": \"2029-10-31\",\n    \"DRUG_ID\": \"10000624\",\n    \"DRUG_BRAND_ID\": \"10100624\",\n    \"FROM_STORE_INVENTORY_STOCK_COUNT_BEFORE_TRANSACTION\": 198,\n    \"FROM_STORE_INVENTORY_STOCK_COUNT_AFTER_TRANSACTION\": 188,\n    \"TO_STORE_INVENTORY_STOCK_COUNT_BEFORE_TRANSACTION\": 90,\n    \"TO_STORE_INVENTORY_STOCK_COUNT_AFTER_TRANSACTION\": 100\n  }\n]"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
