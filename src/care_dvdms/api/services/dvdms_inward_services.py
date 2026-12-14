@@ -174,7 +174,8 @@ def _retire_draft_delivery(inward_record, user):
     record_delivery.item_deliveries.update(deleted=True, updated_by=user, modified_date=now)
     if record_delivery.status == DVDMSRecordDeliveryStatus.in_progress:
         record_delivery.status = DVDMSRecordDeliveryStatus.pending
-        record_delivery.save(update_fields=["status", "modified_date"])
+        record_delivery.updated_by = user
+        record_delivery.save(update_fields=["status", "updated_by", "modified_date"])
 
 
 def sync_inward_items(inward_record, data, user):
@@ -221,8 +222,8 @@ def refetch_inward_items(institute, inward_record, user):
     )
     try:
         data = fetch_acknowledge_details(issue_no, store_id)
-        _clear_fetch_error(inward_record, user)
         changed = sync_inward_items(inward_record, data, user)
+        _clear_fetch_error(inward_record, user)
     except IssueChangedAfterCompletionError:
         _mark_sync_success(sync_log, data)
         raise

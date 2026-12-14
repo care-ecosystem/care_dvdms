@@ -153,8 +153,13 @@ def save_indent_task(self, institute_id, record_order_id, user_id):
         )
 
 
+@transaction.atomic
 def _upsert_inward_record(institute, outward_record, sync_log, user, issue_no, meta=None):
-    existing = DVDMSInwardRecord.objects.filter(institute=institute, eaushadhi_issue_no=issue_no).first()
+    existing = (
+        DVDMSInwardRecord.objects.select_for_update(of=("self",))
+        .filter(institute=institute, eaushadhi_issue_no=issue_no)
+        .first()
+    )
     if existing and existing.sync_log and existing.sync_log.sync_type == DVDMSSyncType.acknowledge_issue:
         # A late prefill must not replace the acknowledgement result the acknowledgement task relies on.
         return existing
