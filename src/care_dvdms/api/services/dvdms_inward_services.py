@@ -199,6 +199,13 @@ def sync_inward_items(inward_record, data, user):
         return bool(existing)
 
 
+def _clear_fetch_error(inward_record, user):
+    with transaction.atomic():
+        locked = DVDMSInwardRecord.objects.select_for_update(of=("self",)).get(pk=inward_record.pk)
+        if (locked.meta or {}).get("error", {}).get("sync_type") == DVDMSSyncType.fetch_issue:
+            store_record_error(locked, user, None)
+
+
 def refetch_inward_items(institute, inward_record, user):
     """Re-fetch an issue from DVDMS and sync its items now. Returns what `sync_inward_items` returns."""
     store_id = inward_record.outward_record.record_order.institute_supplier.eaushadhi_warehouse_id
@@ -214,8 +221,7 @@ def refetch_inward_items(institute, inward_record, user):
     )
     try:
         data = fetch_acknowledge_details(issue_no, store_id)
-        if (inward_record.meta or {}).get("error", {}).get("sync_type") == DVDMSSyncType.fetch_issue:
-            store_record_error(inward_record, user, None)
+        _clear_fetch_error(inward_record, user)
         changed = sync_inward_items(inward_record, data, user)
     except IssueChangedAfterCompletionError:
         _mark_sync_success(sync_log, data)
