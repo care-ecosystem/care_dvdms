@@ -10,6 +10,12 @@ from rest_framework.exceptions import NotFound, PermissionDenied
 from rest_framework.filters import OrderingFilter
 from rest_framework.response import Response
 
+from care_dvdms.api.services.dvdms_client import describe_error
+from care_dvdms.api.services.dvdms_inward_services import (
+    COMPLETED_RECORD_DELIVERY_STATUSES,
+    IssueChangedAfterCompletionError,
+    refetch_inward_items,
+)
 from care_dvdms.api.specs.dvdms_record_delivery import (
     DVDMSRecordDeliveryCreateSpec,
     DVDMSRecordDeliveryDetailSpec,
@@ -19,7 +25,10 @@ from care_dvdms.api.specs.dvdms_record_delivery import (
 from care_dvdms.api.viewsets.dvdms_record_item_delivery import _dispatch_acknowledgement
 from care_dvdms.models.dvdms_institute import DVDMSInstitute
 from care_dvdms.models.dvdms_inward_record import DVDMSInwardRecord
-from care_dvdms.models.dvdms_record_delivery import DVDMSRecordDelivery, DVDMSRecordDeliveryStatus
+from care_dvdms.models.dvdms_record_delivery import (
+    DVDMSRecordDelivery,
+    DVDMSRecordDeliveryStatus,
+)
 from care_dvdms.models.dvdms_record_order import DVDMSRecordOrder
 from care_dvdms.models.dvdms_sync_log import DVDMSSyncRequestStatus, DVDMSSyncType
 
@@ -27,14 +36,6 @@ ACKNOWLEDGEMENT_STATUS_BY_SYNC_STATUS = {
     DVDMSSyncRequestStatus.success: DVDMSRecordDeliveryStatus.acknowledged,
     DVDMSSyncRequestStatus.failure: DVDMSRecordDeliveryStatus.acknowledgement_failed,
 }
-
-ACKNOWLEDGEMENT_TRACKED_STATUSES = frozenset(
-    {
-        DVDMSRecordDeliveryStatus.received,
-        DVDMSRecordDeliveryStatus.acknowledged,
-        DVDMSRecordDeliveryStatus.acknowledgement_failed,
-    }
-)
 
 SELECT_RELATED_FIELDS = (
     "inward_record",
@@ -51,7 +52,7 @@ SELECT_RELATED_FIELDS = (
 def _sync_acknowledgement_status(record_delivery, sync_log, user=None):
     if sync_log.sync_type != DVDMSSyncType.acknowledge_issue:
         return
-    if record_delivery.status not in ACKNOWLEDGEMENT_TRACKED_STATUSES:
+    if record_delivery.status not in COMPLETED_RECORD_DELIVERY_STATUSES:
         return
 
     next_status = ACKNOWLEDGEMENT_STATUS_BY_SYNC_STATUS.get(sync_log.request_status)
@@ -242,3 +243,48 @@ class DVDMSRecordDeliveryViewSet(EMRBaseViewSet):
         _dispatch_acknowledgement(institute, inward_record, request.user, is_retry=True)
 
         return Response(status=status.HTTP_202_ACCEPTED)
+
+    def validate_issue(self, request, *args, **kwargs):
+        """POST .../delivery/{record_delivery_id}/validate-issue/ - Re-fetch the issue from DVDMS before completing.
+
+        200 when DVDMS still matches what was entered. 409 ISSUE_CHANGED when it does not: the stored items
+        are replaced and the draft delivery is cleared, so the user has to enter it again.
+        """
+        institute = self.get_institute()
+        self._authorize_manage_facility(institute)
+        inward_record = self.get_inward_record(institute)
+        record_delivery = get_object_or_404(self.get_queryset(), external_id=self.kwargs.get(self.lookup_field))
+
+        if record_delivery.status in COMPLETED_RECORD_DELIVERY_STATUSES:
+            return Response(
+                {"error": "This delivery is already completed", "code": "DELIVERY_ALREADY_RECEIVED"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if inward_record.outward_record is None:
+            return Response(
+                {"error": "This issue is not linked to an indent", "code": "OUTWARDS_RECORD_NOT_FOUND"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        try:
+            changed = refetch_inward_items(institute, inward_record, request.user)
+        except IssueChangedAfterCompletionError:
+            return Response(
+                {
+                    "error": "DVDMS changed this issue after stock was added",
+                    "code": "ISSUE_CHANGED_AFTER_COMPLETION",
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
+        except Exception as exc:
+            error = describe_error(exc)
+            return Response(
+                {"error": error["message"], "code": error["code"]},
+                status=status.HTTP_502_BAD_GATEWAY,
+            )
+        if changed:
+            return Response(
+                {"error": "DVDMS changed this issue. Enter the delivery items again.", "code": "ISSUE_CHANGED"},
+                status=status.HTTP_409_CONFLICT,
+            )
+        return Response({"changed": False}, status=status.HTTP_200_OK)

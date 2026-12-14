@@ -1820,6 +1820,15 @@ paths:
         This endpoint calls the external DVDMS API to check for issues and their statuses,
         and updates the outwards record with the latest issue information.
 
+        When the indent is `Issued` and the issue is already stored, the issue is re-fetched from
+        DVDMS and compared with the stored items straight away. If DVDMS changed it (drug, batch,
+        quantity, expiry), the stored items are soft-deleted and replaced, and any draft delivery
+        built on them is cleared: its in-progress supply deliveries become `abandoned`, their
+        products `entered_in_error`, its record item deliveries are soft-deleted, and an
+        `in_progress` record delivery goes back to `pending`. The response then has
+        `issue_changed: true`. A delivery that is already acknowledged is not re-fetched. The first fetch of an issue is processed in the background and
+        returns `issue_changed: false`.
+
         **Permission:** Requires the `can_manage_dvdms_integration` permission on the facility.
       operationId: fetchInwards
       parameters:
@@ -1843,7 +1852,15 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DvdmsOutwardsRecord'
+                allOf:
+                  - $ref: '#/components/schemas/DvdmsOutwardsRecord'
+                  - type: object
+                    required:
+                      - issue_changed
+                    properties:
+                      issue_changed:
+                        type: boolean
+                        description: True when DVDMS had changed an already stored issue and the stored items were replaced
               example:
                 id: "outwards-uuid-1"
                 eaushadhi_indent_no: "IND-2026-001234"
@@ -1864,6 +1881,7 @@ paths:
                 created_date: "2026-08-13T08:55:23.802Z"
                 modified_date: "2026-08-13T09:10:00.000Z"
                 sync_log_id: "sync-log-123"
+                issue_changed: false
         '400':
           description: Bad request (e.g., outwards record not found)
           content:
@@ -1883,8 +1901,23 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '409':
+          description: DVDMS changed the issue after its stock was added (delivery received but not yet acknowledged). Nothing was changed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: "DVDMS changed this issue after stock was added"
+                code: "ISSUE_CHANGED_AFTER_COMPLETION"
         '500':
           $ref: '#/components/responses/InternalServerError'
+        '502':
+          description: Bad Gateway - DVDMS could not be reached or rejected the issue re-fetch
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
 
   /institute/{institute_id}/record_inwards/:
     post:
@@ -3411,6 +3444,112 @@ paths:
                 $ref: '#/components/schemas/Error'
         '500':
           $ref: '#/components/responses/InternalServerError'
+
+  /institute/{institute_id}/record_inwards/{record_inward_id}/delivery/{record_delivery_id}/validate-issue/:
+    post:
+      tags:
+        - Record Deliveries
+      summary: Validate the issue against DVDMS before completing the delivery
+      description: |
+        Re-fetch the issue from DVDMS and compare it with the stored inward items. Call this
+        before marking the delivery as completed.
+
+        If nothing changed, returns 200. If DVDMS changed the issue, the stored items are
+        soft-deleted and replaced, and the draft delivery is cleared: in-progress supply
+        deliveries become `abandoned`, their products `entered_in_error`, the record item
+        deliveries are soft-deleted, and an `in_progress` record delivery returns to `pending`.
+        The CARE delivery order and the record delivery are kept. The user has to enter the
+        delivery items again. Returns 409 `ISSUE_CHANGED`.
+
+        A delivery that is already received (or acknowledged) returns 400 without calling DVDMS.
+        If a previous completion stopped half-way (stock already added for some items), nothing is
+        changed and 409 `ISSUE_CHANGED_AFTER_COMPLETION` is returned when DVDMS differs.
+
+        **Permission:** Requires the `can_manage_dvdms_integration` permission on the facility.
+      operationId: validateRecordDeliveryIssue
+      parameters:
+        - name: institute_id
+          in: path
+          required: true
+          description: Institute UUID
+          schema:
+            type: string
+            format: uuid
+        - name: record_inward_id
+          in: path
+          required: true
+          description: Inward Record UUID
+          schema:
+            type: string
+            format: uuid
+        - name: record_delivery_id
+          in: path
+          required: true
+          description: Record Delivery UUID
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The issue in DVDMS matches the stored items
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  changed:
+                    type: boolean
+                    example: false
+        '400':
+          description: The delivery is already completed, or the inward record is not linked to an indent
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                already_received:
+                  value:
+                    error: "This delivery is already completed"
+                    code: "DELIVERY_ALREADY_RECEIVED"
+                no_outward:
+                  value:
+                    error: "This issue is not linked to an indent"
+                    code: "OUTWARDS_RECORD_NOT_FOUND"
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: Record delivery not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: DVDMS changed the issue
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                changed:
+                  summary: Draft delivery cleared, items must be entered again
+                  value:
+                    error: "DVDMS changed this issue. Enter the delivery items again."
+                    code: "ISSUE_CHANGED"
+                changed_after_completion:
+                  summary: Stock already added, nothing was changed
+                  value:
+                    error: "DVDMS changed this issue after stock was added"
+                    code: "ISSUE_CHANGED_AFTER_COMPLETION"
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '502':
+          description: Bad Gateway - DVDMS could not be reached or rejected the request. The delivery cannot be completed until this succeeds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
 
   # ---------- Record Item Deliveries ----------
   /institute/{institute_id}/record_inwards/{record_inward_id}/delivery/{record_delivery_id}/items/:

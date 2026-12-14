@@ -2,9 +2,6 @@
 # This file is auto-imported in apps.py ready().
 
 import logging
-from collections import defaultdict
-from datetime import datetime
-from decimal import Decimal
 
 import requests
 from care.users.models import User
@@ -15,12 +12,11 @@ from django.db import transaction
 from care_dvdms.api.services.dvdms_acknowledge_services import (
     build_acknowledge_save_payload,
     fetch_acknowledge_details,
-    parse_item_pk_key,
     save_acknowledgement,
 )
 from care_dvdms.api.services.dvdms_indent_services import build_save_indent_payload, save_indent
+from care_dvdms.api.services.dvdms_inward_services import IssueChangedAfterCompletionError, sync_inward_items
 from care_dvdms.models.dvdms_institute import DVDMSInstitute
-from care_dvdms.models.dvdms_inward_item_record import DVDMSInwardItemRecord
 from care_dvdms.models.dvdms_inward_record import DVDMSInwardRecord
 from care_dvdms.models.dvdms_outward_record_order import (
     DVDMSOutwardRecordOrder,
@@ -168,61 +164,6 @@ def _upsert_inward_record(institute, outward_record, sync_log, user, issue_no, m
     return inward_record
 
 
-def _parse_dvdms_date(value):
-    if not value:
-        return None
-    try:
-        return datetime.strptime(value, "%d-%b-%Y").date()
-    except ValueError:
-        logger.warning("Could not parse DVDMS date value: %s", value)
-        return None
-
-
-def _split_lots(lots, item_orders):
-    """Split a drug's issued lots across its item orders, filling each up to its requested quantity in turn.
-
-    Returns (lot, item, item_order, quantity) parts. Any over-issue goes to the last item order.
-    """
-    if not item_orders:
-        return [(lot, item, None, Decimal(str(item.get("issueQyt") or 0))) for lot, item in lots]
-
-    remaining = [Decimal(str(item_order.supply_request.quantity or 0)) for item_order in item_orders]
-    last = len(item_orders) - 1
-    index = 0
-    parts = []
-    for lot, item in lots:
-        quantity = Decimal(str(item.get("issueQyt") or 0))
-        while True:
-            while index < last and remaining[index] <= 0:
-                index += 1
-            share = quantity if index == last else min(quantity, remaining[index])
-            parts.append((lot, item, item_orders[index], share))
-            remaining[index] -= share
-            quantity -= share
-            if quantity <= 0:
-                break
-    return parts
-
-
-def _upsert_inward_item_record(inward_record, item_order, user, drug_id, brand_id, item, quantity):
-    fields = {
-        "drug_name": item.get("itemName", ""),
-        "expiry_date": _parse_dvdms_date(item.get("expiryDate")),
-        "received_quantity": quantity,
-    }
-    item_record, _ = DVDMSInwardItemRecord.objects.update_or_create(
-        inward_record=inward_record,
-        record_order_item=item_order,
-        drug_id=drug_id,
-        brand_id=brand_id,
-        batch=item.get("batchNo"),
-        manufacturer=item.get("mfgName"),
-        defaults={**fields, "updated_by": user},
-        create_defaults={**fields, "created_by": user, "updated_by": user},
-    )
-    return item_record
-
-
 @shared_task(
     bind=True,
     name="care_dvdms.tasks.prefill_inward_record_task",
@@ -257,10 +198,6 @@ def prefill_inward_record_task(self, institute_id, outward_record_id, user_id, i
             outward_record.eaushadhi_indent_no,
         )
         return
-
-    item_orders_by_drug_id = defaultdict(list)
-    for item_order in outward_record.record_order.item_orders.select_related("drug", "supply_request").order_by("id"):
-        item_orders_by_drug_id[item_order.drug.drug_id].append(item_order)
 
     request_payload = {"issueNo": issue_no, "storeId": to_store_id}
     sync_log = DVDMSSyncLog.objects.create(
@@ -298,28 +235,10 @@ def prefill_inward_record_task(self, institute_id, outward_record_id, user_id, i
 
         inward_record = _upsert_inward_record(institute, outward_record, sync_log, user, issue_no)
 
-        # An item record is identified by its lot - drug, brand, batch and manufacturer.
-        items_by_lot = {}
-        for item in data.get("itemList", []):
-            drug_id, brand_id = parse_item_pk_key(item["pkKey"])
-            lot = (drug_id, brand_id, item.get("batchNo"), item.get("mfgName"))
-            if lot in items_by_lot:
-                msg = (
-                    f"Issued lines {items_by_lot[lot]['pkKey']} and {item['pkKey']} for issue {issue_no} "
-                    f"share a drug, brand, batch and manufacturer and cannot be stored separately"
-                )
-                raise ValueError(msg)
-            items_by_lot[lot] = item
-
-        lots_by_drug_id = defaultdict(list)
-        for lot, item in items_by_lot.items():
-            lots_by_drug_id[lot[0]].append((lot, item))
-
-        for drug_id, lots in lots_by_drug_id.items():
-            for (_, brand_id, _batch, _manufacturer), item, item_order, quantity in _split_lots(
-                lots, item_orders_by_drug_id.get(drug_id, [])
-            ):
-                _upsert_inward_item_record(inward_record, item_order, user, drug_id, brand_id, item, quantity)
+        try:
+            sync_inward_items(inward_record, data, user)
+        except IssueChangedAfterCompletionError:
+            logger.warning("prefill_inward_record_task: issue %s changed after stock was added, left as is", issue_no)
 
 
 @shared_task(
