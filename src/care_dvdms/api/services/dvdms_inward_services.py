@@ -214,6 +214,8 @@ def refetch_inward_items(institute, inward_record, user):
     )
     try:
         data = fetch_acknowledge_details(issue_no, store_id)
+        if (inward_record.meta or {}).get("error", {}).get("sync_type") == DVDMSSyncType.fetch_issue:
+            store_record_error(inward_record, user, None)
         changed = sync_inward_items(inward_record, data, user)
     except IssueChangedAfterCompletionError:
         _mark_sync_success(sync_log, data)

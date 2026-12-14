@@ -193,34 +193,36 @@ class DVDMSRecordItemDeliveryViewSet(EMRBaseViewSet):
         if error:
             return error
 
-        inward_record_item = get_object_or_404(
-            DVDMSInwardItemRecord,
-            external_id=spec.inward_record_item,
-            inward_record=inward_record,
-            deleted=False,
-        )
-        supply_delivery = (
-            get_object_or_404(
-                SupplyDelivery,
-                external_id=spec.supply_delivery,
-                order=record_delivery.delivery_order,
-            )
-            if spec.supply_delivery
-            else None
-        )
-
         try:
-            item_delivery = DVDMSRecordItemDelivery.objects.create(
-                record_delivery=record_delivery,
-                inward_record_item=inward_record_item,
-                supply_delivery=supply_delivery,
-                quantity_dispatched=spec.quantity_dispatched,
-                quantity_accepted=spec.quantity_accepted,
-                quantity_damaged=spec.quantity_damaged,
-                quantity_short=spec.quantity_short,
-                created_by=request.user,
-                updated_by=request.user,
-            )
+            with transaction.atomic():
+                # An issue refresh replaces the inward items under this lock, so check the item after taking it.
+                DVDMSInwardRecord.objects.select_for_update(of=("self",)).get(pk=inward_record.pk)
+                inward_record_item = get_object_or_404(
+                    DVDMSInwardItemRecord,
+                    external_id=spec.inward_record_item,
+                    inward_record=inward_record,
+                    deleted=False,
+                )
+                supply_delivery = (
+                    get_object_or_404(
+                        SupplyDelivery,
+                        external_id=spec.supply_delivery,
+                        order=record_delivery.delivery_order,
+                    )
+                    if spec.supply_delivery
+                    else None
+                )
+                item_delivery = DVDMSRecordItemDelivery.objects.create(
+                    record_delivery=record_delivery,
+                    inward_record_item=inward_record_item,
+                    supply_delivery=supply_delivery,
+                    quantity_dispatched=spec.quantity_dispatched,
+                    quantity_accepted=spec.quantity_accepted,
+                    quantity_damaged=spec.quantity_damaged,
+                    quantity_short=spec.quantity_short,
+                    created_by=request.user,
+                    updated_by=request.user,
+                )
         except IntegrityError:
             return Response(
                 {
