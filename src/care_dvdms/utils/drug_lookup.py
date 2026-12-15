@@ -28,7 +28,10 @@ def get_drug_details(institute, drug_id) -> DVDMSDrugDetails | None:
         if (
             str(drug.get("hstnum_item_id")) == str(drug_id)
             and str(drug.get("gnum_hospital_code")) == institute.eaushadhi_institute_id
-            and str(drug.get("gnum_seatid")) == institute.eaushadhi_user_ref_id
+            and (
+                not settings.DVDMS_LOOKUP_FILTER_BY_SEAT_ID
+                or str(drug.get("gnum_seatid")) == institute.eaushadhi_user_ref_id
+            )
         ):
             item_id = str(drug["hstnum_item_id"])
             return DVDMSDrugDetails(

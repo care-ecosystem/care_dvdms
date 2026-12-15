@@ -164,9 +164,7 @@ class DVDMSOutwardRecordOrderViewSet(EMRBaseViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         except Exception as exc:
-            sync_log.request_status = DVDMSSyncRequestStatus.failure
-            sync_log.error_detail = str(exc)
-            sync_log.save(update_fields=["request_status", "error_detail", "modified_date"])
+            store_record_error(outward_record, request.user, record_sync_failure(sync_log, exc))
             return Response(
                 {"error": "Unexpected error while contacting DVDMS.", "code": "DVDMS_UNEXPECTED_ERROR"},
                 status=status.HTTP_502_BAD_GATEWAY,
@@ -188,9 +186,10 @@ class DVDMSOutwardRecordOrderViewSet(EMRBaseViewSet):
                 previous_status = outward_record.eaushadhi_indent_status
                 outward_record.sync_log = sync_log
                 outward_record.eaushadhi_indent_status = data.get("indentStatus")
+                outward_record.meta = {k: v for k, v in (outward_record.meta or {}).items() if k != "error"}
                 outward_record.updated_by = request.user
                 outward_record.save(
-                    update_fields=["sync_log", "eaushadhi_indent_status", "updated_by", "modified_date"]
+                    update_fields=["sync_log", "eaushadhi_indent_status", "meta", "updated_by", "modified_date"]
                 )
 
                 if outward_record.eaushadhi_indent_status == "Issued" and previous_status != "Issued":
