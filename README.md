@@ -45,6 +45,7 @@ Set via `PLUGIN_CONFIGS["care_dvdms"]` in CARE settings (see `plug_config_exampl
 |----------|------|-------------|
 | `DVDMS_API_ENDPOINT` | string | Base URL of the DVDMS / e-Aushadhi API |
 | `DVDMS_AUTH_TOKEN` | string | Token used in the `Authorization` header |
+| `DVDMS_LOOKUP_FILTER_BY_SEAT_ID` | bool | `False` | Filter lookup master data by seat ID |
 
 ### Optional
 
@@ -56,7 +57,6 @@ Set via `PLUGIN_CONFIGS["care_dvdms"]` in CARE settings (see `plug_config_exampl
 | `DVDMS_API_RETRY_COUNT` | int | `3` | Max retries for DVDMS sync tasks |
 | `DVDMS_LOOKUP_CACHE_TTL` | int | `86400` | Cache TTL (seconds) for master-data lookups |
 | `DVDMS_LOOKUP_FILTER_BY_HOSPITAL_CODE` | bool | `True` | Filter lookup master data by hospital code |
-| `DVDMS_LOOKUP_FILTER_BY_SEAT_ID` | bool | `True` | Filter lookup master data by seat ID |
 
 ### GitHub Actions Secrets
 
