@@ -224,6 +224,29 @@ def sync_inward_items(inward_record, data, user, *, allow_received=False):
         return bool(existing_by_lot), retired_any
 
 
+UNUSABLE_SUPPLY_DELIVERY_CODE = "SUPPLY_DELIVERY_NOT_USABLE"
+UNUSABLE_SUPPLY_DELIVERY_MESSAGE = (
+    "An item has accepted stock but its supply delivery was abandoned or entered in error. "
+    "Link a new supply delivery to it first"
+)
+
+
+class UnusableSupplyDeliveryError(ValueError):
+    """Accepted stock has no supply delivery that can take it into inventory."""
+
+
+def find_unusable_supply_delivery(item_deliveries):
+    """Return the first item delivery whose accepted stock has no usable supply delivery, else None.
+
+    Usable is `in_progress`, or `completed` (already taken in by an earlier run). Nothing accepted needs none.
+    """
+    unusable = (SupplyDeliveryStatusOptions.abandoned.value, SupplyDeliveryStatusOptions.entered_in_error.value)
+    for item in item_deliveries:
+        if item.quantity_accepted > 0 and (item.supply_delivery is None or item.supply_delivery.status in unusable):
+            return item
+    return None
+
+
 def complete_record_delivery(record_delivery, user):
     """Take an acknowledged delivery into inventory and mark it complete. Safe to run again."""
     order_id = record_delivery.delivery_order_id
@@ -233,6 +256,9 @@ def complete_record_delivery(record_delivery, user):
             msg = f"Delivery order {order.external_id} has an origin; DVDMS deliveries are external"
             raise ValueError(msg)
         item_deliveries = record_delivery.item_deliveries.select_related("supply_delivery__supplied_item")
+        # Never skip accepted stock silently: DVDMS has already been told it was accepted.
+        if find_unusable_supply_delivery(item_deliveries):
+            raise UnusableSupplyDeliveryError(UNUSABLE_SUPPLY_DELIVERY_MESSAGE)
         open_supply_deliveries = [
             item.supply_delivery
             for item in item_deliveries

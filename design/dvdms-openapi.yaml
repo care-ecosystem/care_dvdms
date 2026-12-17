@@ -3621,6 +3621,8 @@ paths:
            `acknowledgement_failed`, the record item deliveries become `reversed`, and the error is stored in
            `meta.error` of the inward record. If an inward item has no item delivery by then, the delivery is
            released instead.
+           The same release happens, with `meta.error.code = SUPPLY_DELIVERY_NOT_USABLE`, if an item with accepted
+           quantity has lost its usable supply delivery by then; nothing is acknowledged.
         3. Add the stock: the supply deliveries are completed, the record item deliveries become `active`,
            the delivery order is completed, and the status becomes `acknowledged`. If this fails, the status
            stays `received` and `meta.error.code` of the inward record is `CARE_COMPLETION_FAILED`.
@@ -3724,6 +3726,7 @@ paths:
               update), or cannot be completed any more because it is `acknowledged` or `cancelled` (`received` update)
             - `OUTWARDS_RECORD_NOT_FOUND`: (`received` update) the inward record is not linked to an indent
             - `ITEMS_NOT_ENTERED`: (`received` update) the inward record has no items, or an item has no record item delivery
+            - `SUPPLY_DELIVERY_NOT_USABLE`: (`received` update) an item with `quantity_accepted` above 0 has no supply delivery, or its supply delivery is `abandoned` or `entered_in_error`; response also has `inward_record_item` (id of the item)
           content:
             application/json:
               schema:
@@ -6568,7 +6571,7 @@ components:
         status:
           type: string
           enum: [draft, active, reversed]
-          description: Updated status of the item delivery
+          description: Updated status of the item delivery.
 
     # Error Schemas
     Error:

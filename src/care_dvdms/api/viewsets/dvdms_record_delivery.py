@@ -15,7 +15,10 @@ from rest_framework.response import Response
 
 from care_dvdms.api.services.dvdms_inward_services import (
     COMPLETED_RECORD_DELIVERY_STATUSES,
+    UNUSABLE_SUPPLY_DELIVERY_CODE,
+    UNUSABLE_SUPPLY_DELIVERY_MESSAGE,
     clear_issue_change_if_resolved,
+    find_unusable_supply_delivery,
     is_acknowledged,
 )
 from care_dvdms.api.specs.dvdms_record_delivery import (
@@ -277,13 +280,25 @@ class DVDMSRecordDeliveryViewSet(EMRBaseViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         with transaction.atomic():
+            # Lock order everywhere: inward record, then record delivery, then item deliveries.
+            DVDMSInwardRecord.objects.select_for_update(of=("self",)).get(pk=inward_record.pk)
             locked = DVDMSRecordDelivery.objects.select_for_update().get(pk=record_delivery.pk)
             if locked.status not in START_STATUSES:
                 return _in_progress_error()
-            items = inward_record.items.select_related("item_delivery")
+            items = inward_record.items.select_related("item_delivery__supply_delivery")
             if not items or any(not hasattr(item, "item_delivery") for item in items):
                 return Response(
                     {"error": "Enter a delivery for every issued item first", "code": "ITEMS_NOT_ENTERED"},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            unusable = find_unusable_supply_delivery(item.item_delivery for item in items)
+            if unusable:
+                return Response(
+                    {
+                        "error": UNUSABLE_SUPPLY_DELIVERY_MESSAGE,
+                        "code": UNUSABLE_SUPPLY_DELIVERY_CODE,
+                        "inward_record_item": str(unusable.inward_record_item.external_id),
+                    },
                     status=status.HTTP_400_BAD_REQUEST,
                 )
             clear_issue_change_if_resolved(inward_record, user)

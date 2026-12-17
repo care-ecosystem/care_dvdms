@@ -261,6 +261,42 @@ class DVDMSRecordItemDeliveryViewSet(EMRBaseViewSet):
             external_id=item_delivery_id,
         )
 
+        try:
+            with transaction.atomic():
+                # Lock order everywhere: inward record, record delivery, then the item delivery. An issue refresh
+                # retires items under these locks, so load the item delivery again after taking them: a retired
+                # one is gone (plain 404, same as an unknown id).
+                DVDMSInwardRecord.objects.select_for_update(of=("self",)).get(
+                    pk=item_delivery.record_delivery.inward_record_id
+                )
+                locked_delivery = DVDMSRecordDelivery.objects.select_for_update().get(
+                    pk=item_delivery.record_delivery_id
+                )
+                item_delivery = get_object_or_404(
+                    self.get_queryset(),
+                    external_id=item_delivery_id,
+                    inward_record_item__deleted=False,
+                )
+                error = self._apply_update(request, spec, item_delivery, locked_delivery)
+        except IntegrityError:
+            return Response(
+                {
+                    "error": "This supply delivery is already linked to another record item delivery",
+                    "code": "SUPPLY_DELIVERY_ALREADY_LINKED",
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
+        if error:
+            return error
+
+        _sync_inward_item_status(item_delivery)
+
+        result = DVDMSRecordItemDeliveryListSpec.serialize(item_delivery)
+        return Response(result.to_json(), status=status.HTTP_200_OK)
+
+    def _apply_update(self, request, spec, item_delivery, locked_delivery):
+        """Validate and save the update with the inward record and record delivery locked. Returns an error or None."""
+
         is_content_change = spec.supply_delivery is not None or any(
             value is not None for value in (spec.quantity_accepted, spec.quantity_damaged, spec.quantity_short)
         )
@@ -330,25 +366,8 @@ class DVDMSRecordItemDeliveryViewSet(EMRBaseViewSet):
             return error
 
         item_delivery.updated_by = request.user
-        try:
-            with transaction.atomic():
-                locked_delivery = DVDMSRecordDelivery.objects.select_for_update().get(
-                    pk=item_delivery.record_delivery_id
-                )
-                if locked_delivery.status not in EDITABLE_DELIVERY_STATUSES:
-                    return _not_editable_error()
-                item_delivery.save(update_fields=update_fields)
-                clear_issue_change_if_resolved(item_delivery.record_delivery.inward_record, request.user)
-        except IntegrityError:
-            return Response(
-                {
-                    "error": "This supply delivery is already linked to another record item delivery",
-                    "code": "SUPPLY_DELIVERY_ALREADY_LINKED",
-                },
-                status=status.HTTP_409_CONFLICT,
-            )
-
-        _sync_inward_item_status(item_delivery)
-
-        result = DVDMSRecordItemDeliveryListSpec.serialize(item_delivery)
-        return Response(result.to_json(), status=status.HTTP_200_OK)
+        if locked_delivery.status not in EDITABLE_DELIVERY_STATUSES:
+            return _not_editable_error()
+        item_delivery.save(update_fields=update_fields)
+        clear_issue_change_if_resolved(item_delivery.record_delivery.inward_record, request.user)
+        return None

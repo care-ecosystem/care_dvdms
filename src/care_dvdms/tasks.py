@@ -20,7 +20,10 @@ from care_dvdms.api.services.dvdms_client import describe_error
 from care_dvdms.api.services.dvdms_indent_services import build_save_indent_payload, save_indent
 from care_dvdms.api.services.dvdms_inward_services import (
     ISSUE_CHANGED,
+    UNUSABLE_SUPPLY_DELIVERY_CODE,
+    UNUSABLE_SUPPLY_DELIVERY_MESSAGE,
     complete_record_delivery,
+    find_unusable_supply_delivery,
     is_acknowledged,
     record_issue_change,
     refetch_inward_items,
@@ -358,9 +361,12 @@ def _dispatch_record_delivery_completion(institute_id, inward_record_id, user_id
 
 def _release_delivery(record_delivery, user):
     """Take the delivery out of `received` again, so the user can fix the items and mark it received again."""
-    has_items = record_delivery.item_deliveries.exists()
-    new_status = DVDMSRecordDeliveryStatus.in_progress if has_items else DVDMSRecordDeliveryStatus.pending
-    _set_record_delivery_status(record_delivery, new_status, user)
+    with transaction.atomic():
+        # Lock order everywhere: inward record, then record delivery. Re-locking a held row is a no-op.
+        DVDMSInwardRecord.objects.select_for_update(of=("self",)).get(pk=record_delivery.inward_record_id)
+        has_items = record_delivery.item_deliveries.exists()
+        new_status = DVDMSRecordDeliveryStatus.in_progress if has_items else DVDMSRecordDeliveryStatus.pending
+        _set_record_delivery_status(record_delivery, new_status, user)
 
 
 @shared_task(
@@ -459,7 +465,7 @@ def save_acknowledgement_task(self, institute_id, inward_record_id, user_id):
         inward_record = get_object_or_404(
             DVDMSInwardRecord.objects.select_for_update(of=("self",))
             .select_related("outward_record__record_order__institute_store", "record_delivery", "sync_log")
-            .prefetch_related("items__item_delivery"),
+            .prefetch_related("items__item_delivery__supply_delivery"),
             external_id=inward_record_id,
             institute=institute,
         )
@@ -490,6 +496,25 @@ def save_acknowledgement_task(self, institute_id, inward_record_id, user_id):
                 inward_record_id,
             )
             _release_delivery(record_delivery, user)
+            return
+
+        if find_unusable_supply_delivery(item.item_delivery for item in items):
+            logger.warning(
+                "save_acknowledgement_task: inward_record=%s has accepted stock without a usable supply delivery, "
+                "releasing without acknowledging",
+                inward_record_id,
+            )
+            _release_delivery(record_delivery, user)
+            store_record_error(
+                inward_record,
+                user,
+                {
+                    "code": UNUSABLE_SUPPLY_DELIVERY_CODE,
+                    "message": UNUSABLE_SUPPLY_DELIVERY_MESSAGE,
+                    "sync_type": DVDMSSyncType.acknowledge_issue,
+                    "failed_at": care_now().isoformat(),
+                },
+            )
             return
 
         sync_log = DVDMSSyncLog.objects.create(
