@@ -1,8 +1,11 @@
+from datetime import timedelta
+
 from care.emr.api.viewsets.base import EMRBaseViewSet
 from care.emr.models.supply_delivery import DeliveryOrder
 from care.security.authorization.base import AuthorizationController
 from care.utils.shortcuts import get_object_or_404
-from django.db import IntegrityError
+from care.utils.time_util import care_now
+from django.db import IntegrityError, transaction
 from django_filters import rest_framework as filters
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
@@ -10,11 +13,10 @@ from rest_framework.exceptions import NotFound, PermissionDenied
 from rest_framework.filters import OrderingFilter
 from rest_framework.response import Response
 
-from care_dvdms.api.services.dvdms_client import describe_error
 from care_dvdms.api.services.dvdms_inward_services import (
     COMPLETED_RECORD_DELIVERY_STATUSES,
-    IssueChangedAfterCompletionError,
-    refetch_inward_items,
+    clear_issue_change_if_resolved,
+    is_acknowledged,
 )
 from care_dvdms.api.specs.dvdms_record_delivery import (
     DVDMSRecordDeliveryCreateSpec,
@@ -22,7 +24,6 @@ from care_dvdms.api.specs.dvdms_record_delivery import (
     DVDMSRecordDeliveryListSpec,
     DVDMSRecordDeliveryUpdateSpec,
 )
-from care_dvdms.api.viewsets.dvdms_record_item_delivery import _dispatch_acknowledgement
 from care_dvdms.models.dvdms_institute import DVDMSInstitute
 from care_dvdms.models.dvdms_inward_record import DVDMSInwardRecord
 from care_dvdms.models.dvdms_record_delivery import (
@@ -30,12 +31,7 @@ from care_dvdms.models.dvdms_record_delivery import (
     DVDMSRecordDeliveryStatus,
 )
 from care_dvdms.models.dvdms_record_order import DVDMSRecordOrder
-from care_dvdms.models.dvdms_sync_log import DVDMSSyncRequestStatus, DVDMSSyncType
-
-ACKNOWLEDGEMENT_STATUS_BY_SYNC_STATUS = {
-    DVDMSSyncRequestStatus.success: DVDMSRecordDeliveryStatus.acknowledged,
-    DVDMSSyncRequestStatus.failure: DVDMSRecordDeliveryStatus.acknowledgement_failed,
-}
+from care_dvdms.tasks import _dispatch_issue_refetch, _dispatch_record_delivery_completion
 
 SELECT_RELATED_FIELDS = (
     "inward_record",
@@ -49,22 +45,35 @@ SELECT_RELATED_FIELDS = (
 )
 
 
-def _sync_acknowledgement_status(record_delivery, sync_log, user=None):
-    if sync_log.sync_type != DVDMSSyncType.acknowledge_issue:
-        return
-    if record_delivery.status not in COMPLETED_RECORD_DELIVERY_STATUSES:
-        return
+CREATE_STATUSES = (DVDMSRecordDeliveryStatus.pending, DVDMSRecordDeliveryStatus.in_progress)
+STUCK_RECEIVED_AFTER = timedelta(minutes=15)
+START_STATUSES = (
+    DVDMSRecordDeliveryStatus.pending,
+    DVDMSRecordDeliveryStatus.in_progress,
+    DVDMSRecordDeliveryStatus.acknowledgement_failed,
+)
+UPDATE_STATUSES = (
+    DVDMSRecordDeliveryStatus.pending,
+    DVDMSRecordDeliveryStatus.in_progress,
+    DVDMSRecordDeliveryStatus.cancelled,
+)
 
-    next_status = ACKNOWLEDGEMENT_STATUS_BY_SYNC_STATUS.get(sync_log.request_status)
-    if next_status is None or record_delivery.status == next_status:
-        return
 
-    record_delivery.status = next_status
-    update_fields = ["status", "modified_date"]
-    if user is not None:
-        record_delivery.updated_by = user
-        update_fields.append("updated_by")
-    record_delivery.save(update_fields=update_fields)
+def _invalid_status(allowed):
+    return Response(
+        {
+            "error": f"Status must be one of: {', '.join(allowed)}",
+            "code": "INVALID_RECORD_DELIVERY_STATUS",
+        },
+        status=status.HTTP_400_BAD_REQUEST,
+    )
+
+
+def _in_progress_error():
+    return Response(
+        {"error": "This delivery is already being acknowledged", "code": "ACKNOWLEDGEMENT_IN_PROGRESS"},
+        status=status.HTTP_409_CONFLICT,
+    )
 
 
 class DVDMSRecordDeliveryFilters(filters.FilterSet):
@@ -147,6 +156,8 @@ class DVDMSRecordDeliveryViewSet(EMRBaseViewSet):
         inward_record = self.get_inward_record(institute)
 
         spec = DVDMSRecordDeliveryCreateSpec(**request.data)
+        if spec.status not in CREATE_STATUSES:
+            return _invalid_status(CREATE_STATUSES)
 
         record_order = None
         if spec.record_order:
@@ -203,88 +214,82 @@ class DVDMSRecordDeliveryViewSet(EMRBaseViewSet):
             external_id=record_delivery_id,
         )
 
-        should_acknowledge = (
-            spec.status == DVDMSRecordDeliveryStatus.received
-            and record_delivery.status != DVDMSRecordDeliveryStatus.received
-        )
+        if spec.status == DVDMSRecordDeliveryStatus.received:
+            error = self._start_completion(institute, record_delivery, request.user)
+            if error:
+                return error
+            return Response(DVDMSRecordDeliveryListSpec.serialize(record_delivery).to_json(), status=status.HTTP_200_OK)
 
-        record_delivery.status = spec.status
-        record_delivery.updated_by = request.user
-        record_delivery.save(update_fields=["status", "updated_by", "modified_date"])
+        if spec.status not in UPDATE_STATUSES:
+            return _invalid_status((*UPDATE_STATUSES, DVDMSRecordDeliveryStatus.received))
 
-        if should_acknowledge:
-            _dispatch_acknowledgement(institute, record_delivery.inward_record, request.user)
+        with transaction.atomic():
+            locked = DVDMSRecordDelivery.objects.select_for_update().get(pk=record_delivery.pk)
+            if locked.status in COMPLETED_RECORD_DELIVERY_STATUSES:
+                return Response(
+                    {"error": "This delivery is already completed", "code": "DELIVERY_ALREADY_RECEIVED"},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            locked.status = spec.status
+            locked.updated_by = request.user
+            locked.save(update_fields=["status", "updated_by", "modified_date"])
+        record_delivery.status = locked.status
 
         result = DVDMSRecordDeliveryListSpec.serialize(record_delivery)
         return Response(result.to_json(), status=status.HTTP_200_OK)
 
-    def retry_acknowledgement(self, request, *args, **kwargs):
-        """POST .../delivery/{record_delivery_id}/retry-acknowledgement/ - Retry sending the acknowledgement to DVDMS"""
-        institute = self.get_institute()
-        self._authorize_manage_facility(institute)
-        inward_record = self.get_inward_record(institute)
+    def _restart_stuck(self, institute, record_delivery, user):
+        """A `received` delivery nothing has moved for a long time lost its task: start the chain again."""
+        with transaction.atomic():
+            locked = DVDMSRecordDelivery.objects.select_for_update().get(pk=record_delivery.pk)
+            is_stuck = care_now() - locked.modified_date >= STUCK_RECEIVED_AFTER
+            if locked.status != DVDMSRecordDeliveryStatus.received or not is_stuck:
+                return _in_progress_error()
+            locked.updated_by = user
+            locked.save(update_fields=["updated_by", "modified_date"])
+            inward_record = record_delivery.inward_record
+            _dispatch_issue_refetch(str(institute.external_id), str(inward_record.external_id), str(user.external_id))
+        return None
 
-        record_delivery = get_object_or_404(self.get_queryset(), external_id=self.kwargs.get(self.lookup_field))
+    def _start_completion(self, institute, record_delivery, user):
+        """Mark the delivery `received`, then hand it to the refetch task.
 
-        last_sync_log = inward_record.sync_log
-        already_acknowledged = (
-            last_sync_log is not None
-            and last_sync_log.sync_type == DVDMSSyncType.acknowledge_issue
-            and last_sync_log.request_status == DVDMSSyncRequestStatus.success
-        )
-
-        if already_acknowledged:
-            _sync_acknowledgement_status(record_delivery, last_sync_log, request.user)
-        elif record_delivery.status != DVDMSRecordDeliveryStatus.received:
-            record_delivery.status = DVDMSRecordDeliveryStatus.received
-            record_delivery.updated_by = request.user
-            record_delivery.save(update_fields=["status", "updated_by", "modified_date"])
-
-        _dispatch_acknowledgement(institute, inward_record, request.user, is_retry=True)
-
-        return Response(status=status.HTTP_202_ACCEPTED)
-
-    def validate_issue(self, request, *args, **kwargs):
-        """POST .../delivery/{record_delivery_id}/validate-issue/ - Re-fetch the issue from DVDMS before completing.
-
-        200 when DVDMS still matches what was entered. 409 ISSUE_CHANGED when it does not: the stored items
-        are replaced and the draft delivery is cleared, so the user has to enter it again.
+        The tasks run in order: refetch the issue, acknowledge to DVDMS, and only then take the items into
+        inventory. A delivery already `received` whose acknowledgement DVDMS accepted only retries the stock step.
+        Returns an error response, or None once the task is queued.
         """
-        institute = self.get_institute()
-        self._authorize_manage_facility(institute)
-        inward_record = self.get_inward_record(institute)
-        record_delivery = get_object_or_404(self.get_queryset(), external_id=self.kwargs.get(self.lookup_field))
-
-        if record_delivery.status in COMPLETED_RECORD_DELIVERY_STATUSES:
+        inward_record = record_delivery.inward_record
+        if record_delivery.status == DVDMSRecordDeliveryStatus.received:
+            if not is_acknowledged(inward_record):
+                return self._restart_stuck(institute, record_delivery, user)
+            _dispatch_record_delivery_completion(
+                str(institute.external_id), str(inward_record.external_id), str(user.external_id)
+            )
+            return None
+        if record_delivery.status not in START_STATUSES:
             return Response(
-                {"error": "This delivery is already completed", "code": "DELIVERY_ALREADY_RECEIVED"},
+                {"error": "This delivery can no longer be completed", "code": "DELIVERY_ALREADY_RECEIVED"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-
         if inward_record.outward_record is None:
             return Response(
                 {"error": "This issue is not linked to an indent", "code": "OUTWARDS_RECORD_NOT_FOUND"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        try:
-            changed = refetch_inward_items(institute, inward_record, request.user)
-        except IssueChangedAfterCompletionError:
-            return Response(
-                {
-                    "error": "DVDMS changed this issue after stock was added",
-                    "code": "ISSUE_CHANGED_AFTER_COMPLETION",
-                },
-                status=status.HTTP_409_CONFLICT,
-            )
-        except Exception as exc:
-            error = describe_error(exc)
-            return Response(
-                {"error": error["message"], "code": error["code"]},
-                status=status.HTTP_502_BAD_GATEWAY,
-            )
-        if changed:
-            return Response(
-                {"error": "DVDMS changed this issue. Enter the delivery items again.", "code": "ISSUE_CHANGED"},
-                status=status.HTTP_409_CONFLICT,
-            )
-        return Response({"changed": False}, status=status.HTTP_200_OK)
+        with transaction.atomic():
+            locked = DVDMSRecordDelivery.objects.select_for_update().get(pk=record_delivery.pk)
+            if locked.status not in START_STATUSES:
+                return _in_progress_error()
+            items = inward_record.items.select_related("item_delivery")
+            if not items or any(not hasattr(item, "item_delivery") for item in items):
+                return Response(
+                    {"error": "Enter a delivery for every issued item first", "code": "ITEMS_NOT_ENTERED"},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            clear_issue_change_if_resolved(inward_record, user)
+            locked.status = DVDMSRecordDeliveryStatus.received
+            locked.updated_by = user
+            locked.save(update_fields=["status", "updated_by", "modified_date"])
+            _dispatch_issue_refetch(str(institute.external_id), str(inward_record.external_id), str(user.external_id))
+        record_delivery.status = locked.status
+        return None

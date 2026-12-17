@@ -10,15 +10,12 @@ from rest_framework.filters import OrderingFilter
 from rest_framework.response import Response
 
 from care_dvdms.api.services.constants import DVDMS_ERROR_CODE_RESPONSE_CHANGED
-from care_dvdms.api.services.dvdms_client import describe_error
 from care_dvdms.api.services.dvdms_indent_services import build_track_indent_params, track_indent
-from care_dvdms.api.services.dvdms_inward_services import IssueChangedAfterCompletionError, refetch_inward_items
 from care_dvdms.api.services.dvdms_response_schemas import DVDMSResponseChangedError
 from care_dvdms.api.specs.dvdms_outward_record_order import (
     DVDMSOutwardRecordOrderListSpec,
 )
 from care_dvdms.models.dvdms_institute import DVDMSInstitute
-from care_dvdms.models.dvdms_inward_record import DVDMSInwardRecord
 from care_dvdms.models.dvdms_outward_record_order import DVDMSOutwardRecordOrder
 from care_dvdms.models.dvdms_record_delivery import DVDMSRecordDelivery, DVDMSRecordDeliveryStatus
 from care_dvdms.models.dvdms_record_order import DVDMSRecordOrder
@@ -196,56 +193,24 @@ class DVDMSOutwardRecordOrderViewSet(EMRBaseViewSet):
                 )
 
                 issue_no = str(data["issueNo"]) if data.get("issueNo") else None
-                existing_inward = None
-                if outward_record.eaushadhi_indent_status == "Issued" and issue_no:
-                    existing_inward = (
-                        DVDMSInwardRecord.objects.filter(
-                            institute=institute,
-                            eaushadhi_issue_no=issue_no,
-                            outward_record__isnull=False,
-                            deleted=False,
+                is_acknowledged = DVDMSRecordDelivery.objects.filter(
+                    inward_record__institute=institute,
+                    inward_record__eaushadhi_issue_no=issue_no,
+                    inward_record__deleted=False,
+                    status=DVDMSRecordDeliveryStatus.acknowledged,
+                ).exists()
+                if outward_record.eaushadhi_indent_status == "Issued" and issue_no and not is_acknowledged:
+                    institute_id = str(institute.external_id)
+                    outward_record_id = str(outward_record.external_id)
+                    user_id = str(request.user.external_id)
+                    transaction.on_commit(
+                        lambda: prefill_inward_record_task.delay(
+                            institute_id=institute_id,
+                            outward_record_id=outward_record_id,
+                            user_id=user_id,
+                            issue_no=issue_no,
                         )
-                        .select_related("outward_record__record_order__institute_supplier")
-                        .first()
-                    )
-                    if (
-                        existing_inward is not None
-                        and DVDMSRecordDelivery.objects.filter(
-                            inward_record=existing_inward, status=DVDMSRecordDeliveryStatus.acknowledged
-                        ).exists()
-                    ):
-                        existing_inward = None
-                    elif existing_inward is None:
-                        institute_id = str(institute.external_id)
-                        outward_record_id = str(outward_record.external_id)
-                        user_id = str(request.user.external_id)
-                        transaction.on_commit(
-                            lambda: prefill_inward_record_task.delay(
-                                institute_id=institute_id,
-                                outward_record_id=outward_record_id,
-                                user_id=user_id,
-                                issue_no=issue_no,
-                            )
-                        )
-
-            issue_changed = False
-            if existing_inward is not None:
-                try:
-                    issue_changed = refetch_inward_items(institute, existing_inward, request.user)
-                except IssueChangedAfterCompletionError:
-                    return Response(
-                        {
-                            "error": "DVDMS changed this issue after stock was added",
-                            "code": "ISSUE_CHANGED_AFTER_COMPLETION",
-                        },
-                        status=status.HTTP_409_CONFLICT,
-                    )
-                except Exception as exc:
-                    error = describe_error(exc)
-                    return Response(
-                        {"error": error["message"], "code": error["code"]},
-                        status=status.HTTP_502_BAD_GATEWAY,
                     )
 
             result = DVDMSOutwardRecordOrderListSpec.serialize(outward_record)
-            return Response({**result.to_json(), "issue_changed": issue_changed}, status=status.HTTP_200_OK)
+            return Response(result.to_json(), status=status.HTTP_200_OK)
