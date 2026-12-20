@@ -18,7 +18,7 @@ INDENT_NO_PATTERN = re.compile(DVDMS_INDENT_NO_PATTERN, re.IGNORECASE)
 
 def _build_selected_param_values(record_order):
     # Rate/InHandQty/Availableqty/ReorderLevel aren't tracked in our models yet, sent as 0.
-    # DVDMS rejects duplicate drugs in one indent, so quantities are summed per drug_id. 
+    # DVDMS rejects duplicate drugs in one indent, so quantities are summed per drug_id.
     consolidated = {}
     for item_order in record_order.item_orders.select_related("drug", "supply_request"):
         drug = item_order.drug
@@ -32,7 +32,7 @@ def _build_selected_param_values(record_order):
             "#".join(
                 str(v)
                 for v in [
-                    # way round DVDMS wants itemId#brandId here
+                    # DVDMS wants itemId#brandId; ours hold them the other way round.
                     drug.brand_id,
                     drug.drug_id,
                     quantity,

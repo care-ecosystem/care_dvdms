@@ -8,8 +8,11 @@ from care_dvdms.settings import plugin_settings as settings
 
 class DVDMSDrugDetails(BaseModel):
     """Mirrors DVDMSDrug's fields, so it can be applied via model_dump().
-      A drug is identified by `hstnum_itembrand_id`, not `hstnum_item_id` """
 
+    A drug is identified by `hstnum_itembrand_id`, so `drug_id` is the item brand id and
+    `brand_id` carries `hstnum_item_id`. Swapped back in `_build_selected_param_values` and
+    `parse_item_pk_key`.
+    """
 
     drug_id: str
     name: str
