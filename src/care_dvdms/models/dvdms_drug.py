@@ -18,7 +18,7 @@ class DVDMSDrug(EMRBaseModel):
         # Line items read in the order they were added, not newest first.
         ordering = ["id"]
         indexes = [
-            # Product mappings are filtered by drug__drug_id.
+            # Product mappings are filtered by drug__brand_id.
             models.Index(fields=["drug_id"], name="dvdms_drug_drug_id"),
         ]
 

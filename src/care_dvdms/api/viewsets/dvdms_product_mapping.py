@@ -42,7 +42,8 @@ SELECT_RELATED_FIELDS = (
 
 
 class DVDMSProductMappingFilters(filters.FilterSet):
-    eaushadhi_drug_id = filters.CharFilter(field_name="drug__drug_id")
+    # eaushadhi_drug_id column and param carry the DVDMS brand id (unique)
+    eaushadhi_drug_id = filters.CharFilter(field_name="drug__brand_id")
     product_knowledge_id = filters.UUIDFilter(field_name="product_knowledge__external_id")
     mapping_type = filters.CharFilter(field_name="mapping_type")
     archived = filters.BooleanFilter(field_name="archived")
@@ -149,7 +150,7 @@ class DVDMSProductMappingViewSet(DVDMSDrugLookupMixin, EMRBaseViewSet):
             institute = locked
 
             if DVDMSProductMapping.objects.filter(
-                institute=institute, eaushadhi_drug_id=details.drug_id, deleted=False, archived=False
+                institute=institute, eaushadhi_drug_id=details.brand_id, deleted=False, archived=False
             ).exists():
                 return Response(
                     {"error": "Product mapping already exists for this drug"},
@@ -161,7 +162,7 @@ class DVDMSProductMappingViewSet(DVDMSDrugLookupMixin, EMRBaseViewSet):
                 product_mapping = DVDMSProductMapping.objects.create(
                     institute=institute,
                     drug=drug,
-                    eaushadhi_drug_id=details.drug_id,
+                    eaushadhi_drug_id=details.brand_id,
                     product_knowledge=product_knowledge,
                     mapping_type=spec.mapping_type,
                     created_by=request.user,
@@ -212,8 +213,8 @@ class DVDMSProductMappingViewSet(DVDMSDrugLookupMixin, EMRBaseViewSet):
             update_fields = ["updated_by", "modified_date"]
 
             if details is not None:
-                new_drug_id = details.drug_id
-                if new_drug_id != product_mapping.drug.drug_id:
+                new_drug_id = details.brand_id
+                if new_drug_id != product_mapping.drug.brand_id:
                     conflict = DVDMSProductMapping.objects.filter(
                         institute=institute, eaushadhi_drug_id=new_drug_id, deleted=False, archived=False
                     ).exclude(pk=product_mapping.pk)

@@ -258,9 +258,10 @@ def prefill_inward_record_task(self, institute_id, outward_record_id, user_id, i
         )
         return
 
+    # Keyed by brand id (unique); drug id repeats across brands
     item_orders_by_drug_id = defaultdict(list)
     for item_order in outward_record.record_order.item_orders.select_related("drug", "supply_request").order_by("id"):
-        item_orders_by_drug_id[item_order.drug.drug_id].append(item_order)
+        item_orders_by_drug_id[item_order.drug.brand_id].append(item_order)
 
     request_payload = {"issueNo": issue_no, "storeId": to_store_id}
     sync_log = DVDMSSyncLog.objects.create(
@@ -313,13 +314,11 @@ def prefill_inward_record_task(self, institute_id, outward_record_id, user_id, i
 
         lots_by_drug_id = defaultdict(list)
         for lot, item in items_by_lot.items():
-            lots_by_drug_id[lot[0]].append((lot, item))
+            lots_by_drug_id[lot[1]].append((lot, item))
 
-        for drug_id, lots in lots_by_drug_id.items():
-            for (_, brand_id, _batch, _manufacturer), item, item_order, quantity in _split_lots(
-                lots, item_orders_by_drug_id.get(drug_id, [])
-            ):
-                _upsert_inward_item_record(inward_record, item_order, user, drug_id, brand_id, item, quantity)
+        for brand_id, lots in lots_by_drug_id.items():
+            for lot, item, item_order, quantity in _split_lots(lots, item_orders_by_drug_id.get(brand_id, [])):
+                _upsert_inward_item_record(inward_record, item_order, user, lot[0], brand_id, item, quantity)
 
 
 @shared_task(

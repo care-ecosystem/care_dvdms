@@ -62,6 +62,7 @@ class DVDMSRecordItemOrderCreateSpec(EMRResource):
     ]
 
     supply_request: UUID4
+    # Carries the DVDMS brand id (unique), not the item id
     drug_id: str = Field(max_length=50)
 
 

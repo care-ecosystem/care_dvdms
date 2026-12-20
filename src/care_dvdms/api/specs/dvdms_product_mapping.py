@@ -67,6 +67,7 @@ class DVDMSProductMappingCreateSpec(EMRResource):
         "history",
     ]
 
+    # Carries the DVDMS brand id (unique), not the item id
     eaushadhi_drug_id: str = Field(max_length=50)
     product_knowledge_id: UUID4
     mapping_type: DVDMSProductMappingType = DVDMSProductMappingType.manual_mapping

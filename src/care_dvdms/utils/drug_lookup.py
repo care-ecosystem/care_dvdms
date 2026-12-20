@@ -26,7 +26,8 @@ def get_drug_details(institute, drug_id) -> DVDMSDrugDetails | None:
 
     for drug in drugs:
         if (
-            str(drug.get("hstnum_item_id")) == str(drug_id)
+            # drug_id carries the DVDMS brand id: brand ids are unique, item ids can repeat across brands
+            str(drug.get("hstnum_itembrand_id")) == str(drug_id)
             and str(drug.get("gnum_hospital_code")) == institute.eaushadhi_institute_id
             and (
                 not settings.DVDMS_LOOKUP_FILTER_BY_SEAT_ID
