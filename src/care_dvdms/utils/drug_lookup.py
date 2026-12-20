@@ -7,7 +7,9 @@ from care_dvdms.settings import plugin_settings as settings
 
 
 class DVDMSDrugDetails(BaseModel):
-    """Mirrors DVDMSDrug's fields, so it can be applied via model_dump()."""
+    """Mirrors DVDMSDrug's fields, so it can be applied via model_dump().
+      A drug is identified by `hstnum_itembrand_id`, not `hstnum_item_id` """
+
 
     drug_id: str
     name: str
@@ -26,18 +28,17 @@ def get_drug_details(institute, drug_id) -> DVDMSDrugDetails | None:
 
     for drug in drugs:
         if (
-            str(drug.get("hstnum_item_id")) == str(drug_id)
+            str(drug.get("hstnum_itembrand_id")) == str(drug_id)
             and str(drug.get("gnum_hospital_code")) == institute.eaushadhi_institute_id
             and (
                 not settings.DVDMS_LOOKUP_FILTER_BY_SEAT_ID
                 or str(drug.get("gnum_seatid")) == institute.eaushadhi_user_ref_id
             )
         ):
-            item_id = str(drug["hstnum_item_id"])
             return DVDMSDrugDetails(
-                drug_id=item_id,
+                drug_id=str(drug["hstnum_itembrand_id"]),
                 name=drug.get("hststr_item_name", ""),
-                brand_id=str(drug.get("hstnum_itembrand_id", "")),
+                brand_id=str(drug.get("hstnum_item_id", "")),
                 group_id=str(drug.get("hstnum_group_id", "")),
                 sub_group_id=str(drug.get("hstnum_subgroup_id", "")),
                 unit_id=str(drug.get("gnum_inventory_unitid", "")),
