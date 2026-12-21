@@ -31,6 +31,15 @@ from care_dvdms.settings import plugin_settings as settings
 logger = logging.getLogger(__name__)
 
 
+def _as_drug_id(drug):
+    """Swap a proxied drug row's two ids so the one the UI selects is the item brand id. """
+    return {
+        **drug,
+        "hstnum_item_id": drug.get("hstnum_itembrand_id"),
+        "hstnum_itembrand_id": drug.get("hstnum_item_id"),
+    }
+
+
 @extend_schema(tags=["DVDMS: Lookup"])
 class DVDMSLookupViewSet(ViewSet):
     def get_institute(self):
@@ -146,7 +155,7 @@ class DVDMSLookupViewSet(ViewSet):
             cache.set(DVDMS_DRUGS_CACHE_KEY, drugs, settings.DVDMS_LOOKUP_CACHE_TTL)
 
         results = [
-            drug
+            _as_drug_id(drug)
             for drug in drugs
             if self._matches_institute(drug, institute, "gnum_hospital_code", "gnum_seatid")
             and str(drug.get("sstnum_item_cat_no")) == DVDMS_DRUG_ITEM_CAT_NO
