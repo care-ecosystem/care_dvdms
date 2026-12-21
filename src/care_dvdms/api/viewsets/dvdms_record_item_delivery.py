@@ -162,10 +162,6 @@ class DVDMSRecordItemDeliveryViewSet(EMRBaseViewSet):
         if not AuthorizationController.call("can_use_dvdms_integration", self.request.user, institute.facility):
             raise PermissionDenied("You are not authorized to use DVDMS plugin for this facility")
 
-    def _authorize_manage_facility(self, institute):
-        if not AuthorizationController.call("can_manage_dvdms_integration", self.request.user, institute.facility):
-            raise PermissionDenied("You are not authorized to manage DVDMS plugin for this facility")
-
     def get_queryset(self):
         institute = self.get_institute()
         self._authorize_facility(institute)
@@ -178,7 +174,7 @@ class DVDMSRecordItemDeliveryViewSet(EMRBaseViewSet):
     def create(self, request, *args, **kwargs):
         """POST .../items/ - Create a record item delivery"""
         institute = self.get_institute()
-        self._authorize_manage_facility(institute)
+        self._authorize_facility(institute)
         inward_record = self.get_inward_record(institute)
         record_delivery = self.get_record_delivery(inward_record)
 
@@ -243,7 +239,7 @@ class DVDMSRecordItemDeliveryViewSet(EMRBaseViewSet):
     def partial_update(self, request, *args, **kwargs):
         """PATCH .../items/{item_delivery_id}/ - Update a record item delivery"""
         institute = self.get_institute()
-        self._authorize_manage_facility(institute)
+        self._authorize_facility(institute)
 
         item_delivery_id = self.kwargs.get(self.lookup_field)
         spec = DVDMSRecordItemDeliveryUpdateSpec(**request.data)

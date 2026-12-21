@@ -104,10 +104,6 @@ class DVDMSRecordDeliveryViewSet(EMRBaseViewSet):
         if not AuthorizationController.call("can_use_dvdms_integration", self.request.user, institute.facility):
             raise PermissionDenied("You are not authorized to use DVDMS plugin for this facility")
 
-    def _authorize_manage_facility(self, institute):
-        if not AuthorizationController.call("can_manage_dvdms_integration", self.request.user, institute.facility):
-            raise PermissionDenied("You are not authorized to manage DVDMS plugin for this facility")
-
     def get_queryset(self):
         institute = self.get_institute()
         self._authorize_facility(institute)
@@ -142,7 +138,7 @@ class DVDMSRecordDeliveryViewSet(EMRBaseViewSet):
     def create(self, request, *args, **kwargs):
         """POST .../delivery/ - Create a record delivery"""
         institute = self.get_institute()
-        self._authorize_manage_facility(institute)
+        self._authorize_facility(institute)
         inward_record = self.get_inward_record(institute)
 
         spec = DVDMSRecordDeliveryCreateSpec(**request.data)
@@ -192,7 +188,7 @@ class DVDMSRecordDeliveryViewSet(EMRBaseViewSet):
     def partial_update(self, request, *args, **kwargs):
         """PATCH .../delivery/{record_delivery_id}/ - Update record delivery status"""
         institute = self.get_institute()
-        self._authorize_manage_facility(institute)
+        self._authorize_facility(institute)
 
         record_delivery_id = self.kwargs.get(self.lookup_field)
         spec = DVDMSRecordDeliveryUpdateSpec(**request.data)
@@ -220,7 +216,7 @@ class DVDMSRecordDeliveryViewSet(EMRBaseViewSet):
     def retry_acknowledgement(self, request, *args, **kwargs):
         """POST .../delivery/{record_delivery_id}/retry-acknowledgement/ - Retry sending the acknowledgement to DVDMS"""
         institute = self.get_institute()
-        self._authorize_manage_facility(institute)
+        self._authorize_facility(institute)
         inward_record = self.get_inward_record(institute)
 
         record_delivery = get_object_or_404(self.get_queryset(), external_id=self.kwargs.get(self.lookup_field))
