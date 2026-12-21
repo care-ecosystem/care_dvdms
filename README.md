@@ -56,7 +56,7 @@ Set via `PLUGIN_CONFIGS["care_dvdms"]` in CARE settings (see `plug_config_exampl
 | `DVDMS_API_RETRY_COUNT` | int | `3` | Max retries for DVDMS sync tasks |
 | `DVDMS_LOOKUP_CACHE_TTL` | int | `86400` | Cache TTL (seconds) for master-data lookups |
 | `DVDMS_LOOKUP_FILTER_BY_HOSPITAL_CODE` | bool | `True` | Filter lookup master data by hospital code |
-| `DVDMS_LOOKUP_FILTER_BY_SEAT_ID` | bool | `True` | Filter lookup master data by seat ID |
+| `DVDMS_LOOKUP_FILTER_BY_SEAT_ID` | bool | `True` | Filter lookup master data by institute seat ID; set to `False` to disable |
 
 ### GitHub Actions Secrets
 

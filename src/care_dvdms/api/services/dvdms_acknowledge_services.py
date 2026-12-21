@@ -126,6 +126,9 @@ def save_acknowledgement(payload):
 
 
 def parse_item_pk_key(pk_key):
-    """Parse an acknowledge-details itemList "pkKey" ("storeId^drugId^brandId^...") into (drug_id, brand_id)."""
-    _, drug_id, brand_id = pk_key.split("^")[:3]
-    return drug_id, brand_id
+    """Parse an itemList "pkKey" ("storeId^itemId^itemBrandId^...") into (drug_id, brand_id).
+
+    A drug is identified by the item brand id, so it comes back first - see DVDMSDrugDetails.
+    """
+    _, item_id, item_brand_id = pk_key.split("^")[:3]
+    return item_brand_id, item_id
