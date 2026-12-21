@@ -69,10 +69,6 @@ class DVDMSOutwardRecordOrderViewSet(EMRBaseViewSet):
         if not AuthorizationController.call("can_use_dvdms_integration", self.request.user, institute.facility):
             raise PermissionDenied("You are not authorized to use DVDMS plugin for this facility")
 
-    def _authorize_manage_facility(self, institute):
-        if not AuthorizationController.call("can_manage_dvdms_integration", self.request.user, institute.facility):
-            raise PermissionDenied("You are not authorized to manage DVDMS plugin for this facility")
-
     def get_queryset(self):
         institute = self.get_institute()
         self._authorize_facility(institute)
@@ -92,7 +88,7 @@ class DVDMSOutwardRecordOrderViewSet(EMRBaseViewSet):
     def fetch_inwards(self, request, *args, **kwargs):
         """POST .../outward/fetch-inwards/ - Fetch inwards/issue status from DVDMS"""
         institute = self.get_institute()
-        self._authorize_manage_facility(institute)
+        self._authorize_facility(institute)
         record_order = self.get_record_order(institute)
 
         outward_record = (

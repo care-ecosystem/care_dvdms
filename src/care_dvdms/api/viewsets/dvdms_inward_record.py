@@ -52,10 +52,6 @@ class DVDMSInwardRecordViewSet(EMRBaseViewSet):
         if not AuthorizationController.call("can_use_dvdms_integration", self.request.user, institute.facility):
             raise PermissionDenied("You are not authorized to use DVDMS plugin for this facility")
 
-    def _authorize_manage_facility(self, institute):
-        if not AuthorizationController.call("can_manage_dvdms_integration", self.request.user, institute.facility):
-            raise PermissionDenied("You are not authorized to manage DVDMS plugin for this facility")
-
     def get_queryset(self):
         institute = self.get_institute()
         self._authorize_facility(institute)
@@ -83,7 +79,7 @@ class DVDMSInwardRecordViewSet(EMRBaseViewSet):
     def create(self, request, *args, **kwargs):
         """POST .../record_inwards/ - Create an inwards record"""
         institute = self.get_institute()
-        self._authorize_manage_facility(institute)
+        self._authorize_facility(institute)
 
         spec = DVDMSInwardRecordCreateSpec(**request.data)
 

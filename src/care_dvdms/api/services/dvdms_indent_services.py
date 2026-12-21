@@ -32,8 +32,9 @@ def _build_selected_param_values(record_order):
             "#".join(
                 str(v)
                 for v in [
-                    drug.drug_id,
+                    # DVDMS wants itemId#brandId; ours hold them the other way round.
                     drug.brand_id,
+                    drug.drug_id,
                     quantity,
                     drug.group_id,
                     drug.sub_group_id,

@@ -24,10 +24,19 @@ class CareCareDVDMSConfig(AppConfig):
         import care_dvdms.signals  # noqa: F401
         import care_dvdms.tasks    # noqa: F401
 
+        from django.db.models.signals import post_migrate
+
         from care.security.permissions.base import PermissionController
         from care_dvdms.security.permissions import CareDVDMSPermissions
+        from care_dvdms.security.sync import sync_dvdms_permissions
 
         PermissionController.register_permission_handler(CareDVDMSPermissions)
+
+        # register_permission_handler does not invalidate the permission cache, so a
+        # cache built before this point would never see the plugin's permissions.
+        PermissionController.cache = {}
+
+        post_migrate.connect(sync_dvdms_permissions, sender=self, dispatch_uid=PLUGIN_NAME)
 
         import care_dvdms.security.access  # noqa: F401
 

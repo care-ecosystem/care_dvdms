@@ -83,10 +83,6 @@ class DVDMSRecordItemOrderViewSet(DVDMSDrugLookupMixin, EMRBaseViewSet):
         if not AuthorizationController.call("can_use_dvdms_integration", self.request.user, institute.facility):
             raise PermissionDenied("You are not authorized to use DVDMS plugin for this facility")
 
-    def _authorize_manage_facility(self, institute):
-        if not AuthorizationController.call("can_manage_dvdms_integration", self.request.user, institute.facility):
-            raise PermissionDenied("You are not authorized to manage DVDMS plugin for this facility")
-
     def _check_mutable(self, record_order):
         require_pending_request_order(record_order.order)
         if record_order.status == DVDMSRecordOrderStatus.approved:
@@ -115,7 +111,7 @@ class DVDMSRecordItemOrderViewSet(DVDMSDrugLookupMixin, EMRBaseViewSet):
     def create(self, request, *args, **kwargs):
         """POST .../item/ - Create record item order"""
         institute = self.get_institute()
-        self._authorize_manage_facility(institute)
+        self._authorize_facility(institute)
 
         spec = DVDMSRecordItemOrderCreateSpec(**request.data)
 
@@ -163,7 +159,7 @@ class DVDMSRecordItemOrderViewSet(DVDMSDrugLookupMixin, EMRBaseViewSet):
     def partial_update(self, request, *args, **kwargs):
         """PATCH .../item/{record_order_item_id}/ - Update record item order"""
         institute = self.get_institute()
-        self._authorize_manage_facility(institute)
+        self._authorize_facility(institute)
 
         item_order_id = self.kwargs.get(self.lookup_field)
         spec = DVDMSRecordItemOrderUpdateSpec(**request.data)
