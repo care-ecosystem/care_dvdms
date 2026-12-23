@@ -36,6 +36,7 @@ from care_dvdms.models.dvdms_record_order import (
 )
 from care_dvdms.models.dvdms_store import DVDMSStore
 from care_dvdms.models.dvdms_supplier import DVDMSSupplier
+from care_dvdms.settings import plugin_settings
 from care_dvdms.tasks import save_indent_task
 from care_dvdms.utils.request_order import require_pending_request_order
 
@@ -113,6 +114,13 @@ class DVDMSRecordOrderFilters(filters.FilterSet):
         ) & ~discarded_without_record_order
         no_indent_no = Q(eaushadhi_indent_no__isnull=True) | Q(eaushadhi_indent_no="")
         return queryset.filter(not_terminal & (~no_indent_no if value == RecordOrderTab.sent else no_indent_no))
+
+
+#: The warehouse id becomes hstnumTostoreId in the indent, so an empty one must never reach DVDMS.
+INCOMPLETE_SUPPLIER_ERROR = (
+    "The DVDMS supplier mapping has no warehouse id, "
+    "complete the DVDMS configuration for this facility first"
+)
 
 
 @extend_schema(tags=["DVDMS: Record Order"])
@@ -249,8 +257,10 @@ class DVDMSRecordOrderViewSet(EMRBaseViewSet):
             institute=institute,
             deleted=False,
             supplier__deleted=False,
-            supplier__org_type="product_supplier",
+            supplier__org_type=plugin_settings.DVDMS_SUPPLIER_ORG_TYPE,
         )
+        if not institute_supplier.eaushadhi_warehouse_id:
+            return Response({"error": INCOMPLETE_SUPPLIER_ERROR}, status=status.HTTP_400_BAD_REQUEST)
 
         try:
             record_order = DVDMSRecordOrder.objects.create(
@@ -341,8 +351,10 @@ class DVDMSRecordOrderViewSet(EMRBaseViewSet):
                     institute=institute,
                     deleted=False,
                     supplier__deleted=False,
-                    supplier__org_type="product_supplier",
+                    supplier__org_type=plugin_settings.DVDMS_SUPPLIER_ORG_TYPE,
                 )
+                if not record_order.institute_supplier.eaushadhi_warehouse_id:
+                    return Response({"error": INCOMPLETE_SUPPLIER_ERROR}, status=status.HTTP_400_BAD_REQUEST)
                 update_fields.append("institute_supplier")
             if spec.status is not None:
                 record_order.status = spec.status

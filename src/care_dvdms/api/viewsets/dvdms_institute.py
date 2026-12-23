@@ -14,6 +14,10 @@ from care_dvdms.api.specs.dvdms_institute import (
     DVDMSInstituteUpdateSpec,
 )
 from care_dvdms.models.dvdms_institute import DVDMSInstitute
+from care_dvdms.utils.default_supplier import (
+    DVDMSSupplierOrgConflict,
+    ensure_default_supplier_mapping,
+)
 
 
 @extend_schema(tags=["DVDMS: Institute"])
@@ -90,11 +94,17 @@ class DVDMSInstituteViewSet(EMRBaseViewSet):
                     created_by=request.user,
                     updated_by=request.user,
                 )
-        except IntegrityError:
+                # The DVDMS supplier is managed by the plug, so the facility never has to pick one.
+                ensure_default_supplier_mapping(institute, request.user)
+        except IntegrityError as exc:
+            if "facility_id" not in str(exc):
+                raise
             return Response(
                 {"error": "DVDMS institute mapping already exists for this facility"},
                 status=status.HTTP_409_CONFLICT,
             )
+        except DVDMSSupplierOrgConflict as exc:
+            return Response({"error": str(exc)}, status=status.HTTP_409_CONFLICT)
 
         institute = DVDMSInstitute.objects.select_related("facility", "created_by", "updated_by").get(pk=institute.pk)
 
