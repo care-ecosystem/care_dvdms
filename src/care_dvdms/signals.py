@@ -22,6 +22,7 @@ from care_dvdms.models.dvdms_record_order import (
 )
 from care_dvdms.models.dvdms_store import DVDMSStore
 from care_dvdms.models.dvdms_supplier import DVDMSSupplier
+from care_dvdms.utils.default_supplier import ensure_default_supplier_mapping
 
 logger = logging.getLogger(__name__)
 
@@ -146,6 +147,9 @@ def reset_mappings_on_config_change(sender, instance, created, **kwargs):
         mapping_model.objects.filter(institute=instance, deleted=False).update(
             deleted=True, modified_date=timezone.now()
         )
+
+    # The supplier belongs to the plug, so the institute is never left without a default mapping.
+    ensure_default_supplier_mapping(instance, instance.updated_by)
 
 
 #: Outward states in which the indent is with DVDMS, so the record order is no longer ours

@@ -105,6 +105,7 @@ DEFAULTS: dict[str, Any] = {
     "DVDMS_LOOKUP_FILTER_BY_HOSPITAL_CODE": True,
     "DVDMS_LOOKUP_FILTER_BY_SEAT_ID": True,
     "DVDMS_API_RETRY_COUNT": 3,
+    "DVDMS_SUPPLIER_ORG_TYPE": "product_supplier",
 }
 
 plugin_settings = PluginSettings(
