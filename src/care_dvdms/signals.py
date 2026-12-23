@@ -149,7 +149,6 @@ def reset_mappings_on_config_change(sender, instance, created, **kwargs):
         )
 
     # The supplier belongs to the plug, so the institute is never left without a default mapping.
-    # Only the warehouse details go, since the new DVDMS config invalidates them.
     ensure_default_supplier_mapping(instance, instance.updated_by)
 
 

@@ -116,7 +116,6 @@ class DVDMSRecordOrderFilters(filters.FilterSet):
         return queryset.filter(not_terminal & (~no_indent_no if value == RecordOrderTab.sent else no_indent_no))
 
 
-#: The warehouse id becomes hstnumTostoreId in the indent, so an empty one must never reach DVDMS.
 INCOMPLETE_SUPPLIER_ERROR = (
     "The DVDMS supplier mapping has no warehouse id, "
     "complete the DVDMS configuration for this facility first"
