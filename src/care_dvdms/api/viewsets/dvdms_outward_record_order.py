@@ -17,6 +17,7 @@ from care_dvdms.api.specs.dvdms_outward_record_order import (
 )
 from care_dvdms.models.dvdms_institute import DVDMSInstitute
 from care_dvdms.models.dvdms_outward_record_order import DVDMSOutwardRecordOrder
+from care_dvdms.models.dvdms_record_delivery import DVDMSRecordDelivery, DVDMSRecordDeliveryStatus
 from care_dvdms.models.dvdms_record_order import DVDMSRecordOrder
 from care_dvdms.models.dvdms_sync_log import (
     DVDMSSyncLog,
@@ -160,9 +161,7 @@ class DVDMSOutwardRecordOrderViewSet(EMRBaseViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         except Exception as exc:
-            sync_log.request_status = DVDMSSyncRequestStatus.failure
-            sync_log.error_detail = str(exc)
-            sync_log.save(update_fields=["request_status", "error_detail", "modified_date"])
+            store_record_error(outward_record, request.user, record_sync_failure(sync_log, exc))
             return Response(
                 {"error": "Unexpected error while contacting DVDMS.", "code": "DVDMS_UNEXPECTED_ERROR"},
                 status=status.HTTP_502_BAD_GATEWAY,
@@ -181,19 +180,25 @@ class DVDMSOutwardRecordOrderViewSet(EMRBaseViewSet):
                     .select_related(*SELECT_RELATED_FIELDS)
                     .get(pk=outward_record.pk)
                 )
-                previous_status = outward_record.eaushadhi_indent_status
                 outward_record.sync_log = sync_log
                 outward_record.eaushadhi_indent_status = data.get("indentStatus")
+                outward_record.meta = {k: v for k, v in (outward_record.meta or {}).items() if k != "error"}
                 outward_record.updated_by = request.user
                 outward_record.save(
-                    update_fields=["sync_log", "eaushadhi_indent_status", "updated_by", "modified_date"]
+                    update_fields=["sync_log", "eaushadhi_indent_status", "meta", "updated_by", "modified_date"]
                 )
 
-                if outward_record.eaushadhi_indent_status == "Issued" and previous_status != "Issued":
+                issue_no = str(data["issueNo"]) if data.get("issueNo") else None
+                is_acknowledged = DVDMSRecordDelivery.objects.filter(
+                    inward_record__institute=institute,
+                    inward_record__eaushadhi_issue_no=issue_no,
+                    inward_record__deleted=False,
+                    status=DVDMSRecordDeliveryStatus.acknowledged,
+                ).exists()
+                if outward_record.eaushadhi_indent_status == "Issued" and issue_no and not is_acknowledged:
                     institute_id = str(institute.external_id)
                     outward_record_id = str(outward_record.external_id)
                     user_id = str(request.user.external_id)
-                    issue_no = str(data["issueNo"]) if data.get("issueNo") else None
                     transaction.on_commit(
                         lambda: prefill_inward_record_task.delay(
                             institute_id=institute_id,

@@ -7,8 +7,8 @@ from care_dvdms.models.dvdms_record_delivery import DVDMSRecordDelivery
 
 class DVDMSRecordItemDeliveryStatus(models.TextChoices):
     draft = "draft"
-    active = "ACTIVE"
-    reversed_ = "REVERSED"
+    active = "active"
+    reversed = "reversed"
 
 
 class DVDMSRecordItemDelivery(EMRBaseModel):
