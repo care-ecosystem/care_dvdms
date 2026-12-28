@@ -19,6 +19,7 @@ from care_dvdms.api.specs.dvdms_supplier import (
 from care_dvdms.api.viewsets.mixins import lock_institute
 from care_dvdms.models.dvdms_institute import DVDMSInstitute
 from care_dvdms.models.dvdms_supplier import DVDMSSupplier
+from care_dvdms.settings import plugin_settings
 
 
 class DVDMSSupplierFilters(filters.FilterSet):
@@ -65,7 +66,7 @@ class DVDMSSupplierViewSet(EMRBaseViewSet):
         supplier = get_object_or_404(
             Organization,
             external_id=supplier_external_id,
-            org_type="product_supplier",
+            org_type=plugin_settings.DVDMS_SUPPLIER_ORG_TYPE,
             deleted=False,
         )
         conflict = DVDMSSupplier.objects.filter(institute=institute, supplier=supplier, deleted=False)
