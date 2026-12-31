@@ -15,8 +15,8 @@ from care_dvdms.api.specs.dvdms_institute import (
 )
 from care_dvdms.models.dvdms_institute import DVDMSInstitute
 from care_dvdms.utils.default_supplier import (
-    DVDMSSupplierOrgConflict,
-    ensure_default_supplier_mapping,
+    DVDMSSupplierOrgError,
+    create_default_supplier_mapping,
 )
 
 
@@ -95,7 +95,7 @@ class DVDMSInstituteViewSet(EMRBaseViewSet):
                     updated_by=request.user,
                 )
                 # The DVDMS supplier is managed by the plug, so the facility never has to pick one.
-                ensure_default_supplier_mapping(institute, request.user)
+                create_default_supplier_mapping(institute, request.user)
         except IntegrityError as exc:
             if "facility_id" not in str(exc):
                 raise
@@ -103,7 +103,7 @@ class DVDMSInstituteViewSet(EMRBaseViewSet):
                 {"error": "DVDMS institute mapping already exists for this facility"},
                 status=status.HTTP_409_CONFLICT,
             )
-        except DVDMSSupplierOrgConflict as exc:
+        except DVDMSSupplierOrgError as exc:
             return Response({"error": str(exc)}, status=status.HTTP_409_CONFLICT)
 
         institute = DVDMSInstitute.objects.select_related("facility", "created_by", "updated_by").get(pk=institute.pk)
@@ -151,9 +151,14 @@ class DVDMSInstituteViewSet(EMRBaseViewSet):
         if update_fields:
             instance.updated_by = request.user
             update_fields += ["updated_by", "modified_date"]
-            # Signals on save (e.g. archiving product mappings) must commit or roll back with it.
-            with transaction.atomic():
-                instance.save(update_fields=update_fields)
+            try:
+                # Signals on save (e.g. archiving product mappings) must commit or roll back with it.
+                with transaction.atomic():
+                    instance.save(update_fields=update_fields)
+            except DVDMSSupplierOrgError as exc:
+                # Raised by the config-change signal re-provisioning the default supplier; the
+                # atomic block has rolled the save back, so the institute is unchanged.
+                return Response({"error": str(exc)}, status=status.HTTP_409_CONFLICT)
 
         instance = DVDMSInstitute.objects.select_related("facility", "created_by", "updated_by").get(pk=instance.pk)
 

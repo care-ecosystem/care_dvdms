@@ -57,6 +57,27 @@ Set via `PLUGIN_CONFIGS["care_dvdms"]` in CARE settings (see `plug_config_exampl
 | `DVDMS_API_RETRY_COUNT` | int | `3` | Max retries for DVDMS sync tasks |
 | `DVDMS_LOOKUP_CACHE_TTL` | int | `86400` | Cache TTL (seconds) for master-data lookups |
 | `DVDMS_LOOKUP_FILTER_BY_HOSPITAL_CODE` | bool | `True` | Filter lookup master data by hospital code |
+| `DVDMS_SUPPLIER_ORG_TYPE` | string | `product_supplier` | Organization type the plug's supplier belongs to. **Fixed per environment** - see below |
+
+`DVDMS_SUPPLIER_ORG_TYPE` names the existing magic string rather than offering a choice. It must be
+one of CARE core's organization types, and the plug refuses to start otherwise. Changing it on an
+environment that already holds DVDMS data strands every existing supplier mapping: supplier lookups
+filter on this value, so record orders stop resolving a supplier and the mappings cannot be
+re-created through the API either.
+
+## The DVDMS supplier
+
+A facility never picks its own supplier - the plug owns one shared organization, `DVDMS Supplier`,
+and every institute's default mapping points at it. The facility only supplies the warehouse.
+
+- Migration `0017` creates that organization, once, skipping it if one is already there.
+- Migration `0018` moves every existing institute onto it: a fresh default mapping carrying the
+  warehouse the facility already used, the mappings it replaces marked deleted, and any request
+  order still awaiting a record order re-stamped with the new organization.
+- A new institute gets its mapping when it is created; the organization is only ever looked up at
+  that point, never created, so a deployment that skipped the migrations fails loudly.
+- Changing an institute's DVDMS ids resets its mappings and builds a fresh default the same way,
+  carrying the warehouse across.
 
 ### GitHub Actions Secrets
 

@@ -22,7 +22,7 @@ from care_dvdms.models.dvdms_record_order import (
 )
 from care_dvdms.models.dvdms_store import DVDMSStore
 from care_dvdms.models.dvdms_supplier import DVDMSSupplier
-from care_dvdms.utils.default_supplier import ensure_default_supplier_mapping
+from care_dvdms.utils.default_supplier import create_default_supplier_mapping
 
 logger = logging.getLogger(__name__)
 
@@ -143,13 +143,23 @@ def reset_mappings_on_config_change(sender, instance, created, **kwargs):
             instance.external_id,
         )
 
+    # The warehouse is a DVDMS-wide address, not one scoped to the institute id being changed,
+    # so it survives the reset - otherwise the facility is blocked from ordering until an admin
+    # re-enters details they never chose to lose.
+    previous_default = DVDMSSupplier.objects.filter(institute=instance, is_default=True, deleted=False).first()
+    carried_warehouse = (
+        (previous_default.eaushadhi_warehouse_id, previous_default.eaushadhi_warehouse_name)
+        if previous_default
+        else None
+    )
+
     for mapping_model in (DVDMSStore, DVDMSSupplier):
         mapping_model.objects.filter(institute=instance, deleted=False).update(
             deleted=True, modified_date=timezone.now()
         )
 
     # The supplier belongs to the plug, so the institute is never left without a default mapping.
-    ensure_default_supplier_mapping(instance, instance.updated_by)
+    create_default_supplier_mapping(instance, instance.updated_by, warehouse=carried_warehouse)
 
 
 #: Outward states in which the indent is with DVDMS, so the record order is no longer ours
