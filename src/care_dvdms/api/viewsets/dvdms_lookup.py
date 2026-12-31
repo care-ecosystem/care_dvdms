@@ -26,6 +26,7 @@ from care_dvdms.api.services.dvdms_master_data_services import (
     fetch_units,
 )
 from care_dvdms.models.dvdms_institute import DVDMSInstitute
+from care_dvdms.models.dvdms_store import DVDMSStore
 from care_dvdms.settings import plugin_settings as settings
 
 logger = logging.getLogger(__name__)
@@ -188,8 +189,10 @@ class DVDMSLookupViewSet(ViewSet):
                 )
             cache.set(DVDMS_STORES_CACHE_KEY, stores, settings.DVDMS_LOOKUP_CACHE_TTL)
 
+        mapped_store_ids = set(DVDMSStore.objects.filter(deleted=False).values_list("eaushadhi_store_id", flat=True))
+
         results = [
-            store
+            {**store, "is_mapped": str(store.get("hstnumStoreId")) in mapped_store_ids}
             for store in stores
             if (not from_store_id or str(store.get("hstnumStoreId")) == from_store_id)
             and self._matches_institute(store, institute, None, "gnumSeatid")
