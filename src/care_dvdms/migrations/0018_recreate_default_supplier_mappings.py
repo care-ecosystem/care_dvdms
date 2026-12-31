@@ -1,4 +1,5 @@
 from django.db import migrations
+from django.db.models import F, Func, JSONField, Value
 from django.utils import timezone
 
 SUPPLIER_ORG_NAME = "DVDMS Supplier"
@@ -11,6 +12,24 @@ OPEN_REQUEST_ORDER_STATUSES = ["draft", "pending", "in_progress"]
 #: care_dvdms.models.dvdms_record_order.INACTIVE_RECORD_ORDER_STATUSES.
 INACTIVE_RECORD_ORDER_STATUSES = ["entered_in_error", "abandoned"]
 
+#: In the default name of an order started from the DVDMS page. Nothing else marks an order as a DVDMS one
+#: before it has a record order.
+DVDMS_ORDER_NAME = "Order to DVDMS"
+
+#: Key in RequestOrder.history holding the external id of the supplier a migration replaced.
+PREVIOUS_SUPPLIER_KEY = "dvdms_previous_supplier_id"
+
+
+def with_previous_supplier(organization):
+    """`history` plus the replaced supplier, merged in the database so existing keys survive."""
+    return Func(
+        F("history"),
+        Value({PREVIOUS_SUPPLIER_KEY: str(organization.external_id)}, output_field=JSONField()),
+        template="(%(expressions)s)",
+        arg_joiner=" || ",
+        output_field=JSONField(),
+    )
+
 
 def recreate_default_supplier_mappings(apps, schema_editor):
     """Move every existing institute onto the shared DVDMS supplier organization.
@@ -21,11 +40,16 @@ def recreate_default_supplier_mappings(apps, schema_editor):
     frontend finds an institute's mapping by matching the organization on the request order -
     leaving them on a deleted mapping's organization would strand them.
 
+    Only orders named like a DVDMS one, at a location mapped to a DVDMS store, are re-stamped. The
+    replaced supplier can be a real one that the facility also buys from directly, and those orders
+    must keep it. Plans are left alone: the DVDMS order list never shows them.
+
     Historical models carry a plain manager, not the one that hides soft-deleted rows, so every
     lookup below states deleted=False itself.
     """
     DVDMSInstitute = apps.get_model("care_dvdms", "DVDMSInstitute")
     DVDMSSupplier = apps.get_model("care_dvdms", "DVDMSSupplier")
+    DVDMSStore = apps.get_model("care_dvdms", "DVDMSStore")
     DVDMSRecordOrder = apps.get_model("care_dvdms", "DVDMSRecordOrder")
     Organization = apps.get_model("emr", "Organization")
     RequestOrder = apps.get_model("emr", "RequestOrder")
@@ -83,12 +107,19 @@ def recreate_default_supplier_mappings(apps, schema_editor):
         claimed = DVDMSRecordOrder.objects.filter(deleted=False).exclude(
             status__in=INACTIVE_RECORD_ORDER_STATUSES
         )
-        RequestOrder.objects.filter(
-            supplier_id__in=replaced_org_ids,
-            destination__facility_id=institute.facility_id,
-            status__in=OPEN_REQUEST_ORDER_STATUSES,
-            deleted=False,
-        ).exclude(id__in=claimed.values("order_id")).update(supplier=supplier_org, modified_date=now)
+        dvdms_locations = DVDMSStore.objects.filter(institute=institute, deleted=False)
+        for replaced_org in Organization.objects.filter(pk__in=replaced_org_ids):
+            RequestOrder.objects.filter(
+                supplier=replaced_org,
+                destination__facility_id=institute.facility_id,
+                destination_id__in=dvdms_locations.values("location_id"),
+                status__in=OPEN_REQUEST_ORDER_STATUSES,
+                intent="order",
+                name__icontains=DVDMS_ORDER_NAME,
+                deleted=False,
+            ).exclude(id__in=claimed.values("order_id")).update(
+                supplier=supplier_org, history=with_previous_supplier(replaced_org), modified_date=now
+            )
 
 
 class Migration(migrations.Migration):
