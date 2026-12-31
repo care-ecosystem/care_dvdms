@@ -2,6 +2,7 @@ from django.db import migrations
 from django.utils import timezone
 
 SUPPLIER_ORG_NAME = "DVDMS Supplier"
+SUPPLIER_ORG_TYPE = "product_supplier"
 
 #: Request orders past these never need a supplier again, so they are left as history.
 OPEN_REQUEST_ORDER_STATUSES = ["draft", "pending", "in_progress"]
@@ -36,6 +37,13 @@ def recreate_default_supplier_mappings(apps, schema_editor):
     )
     if supplier_org is None:
         msg = f"Organization '{SUPPLIER_ORG_NAME}' is missing - migration 0017 should have created it"
+        raise RuntimeError(msg)
+    # org_type - binding mappings to the wrong type would break ordering with no way back.
+    if supplier_org.org_type != SUPPLIER_ORG_TYPE:
+        msg = (
+            f"Organization '{SUPPLIER_ORG_NAME}' has org_type '{supplier_org.org_type}', "
+            f"expected '{SUPPLIER_ORG_TYPE}' - refusing to move supplier mappings onto it"
+        )
         raise RuntimeError(msg)
 
     now = timezone.now()

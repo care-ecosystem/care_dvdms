@@ -36,7 +36,7 @@ from care_dvdms.models.dvdms_outward_record_order import (
     DVDMSOutwardRecordOrder,
     DVDMSOutwardRecordOrderStatus,
 )
-from care_dvdms.models.dvdms_record_delivery import DVDMSRecordDeliveryStatus
+from care_dvdms.models.dvdms_record_delivery import DVDMSRecordDelivery, DVDMSRecordDeliveryStatus
 from care_dvdms.models.dvdms_record_item_delivery import DVDMSRecordItemDeliveryStatus
 from care_dvdms.models.dvdms_record_order import (
     INACTIVE_RECORD_ORDER_STATUSES,
@@ -360,13 +360,31 @@ def _dispatch_record_delivery_completion(institute_id, inward_record_id, user_id
 
 
 def _release_delivery(record_delivery, user):
-    """Take the delivery out of `received` again, so the user can fix the items and mark it received again."""
+    """Take the delivery out of `received` again, so the user can fix the items and mark it received again.
+
+    A delivery stuck in `received` can be restarted while an earlier refetch is still running, so the state is
+    re-read under lock rather than trusted from the caller: only an attempt that still owns an unacknowledged
+    `received` delivery releases it. A late failure must never reopen a delivery DVDMS has since accepted.
+    """
     with transaction.atomic():
         # Lock order everywhere: inward record, then record delivery. Re-locking a held row is a no-op.
-        DVDMSInwardRecord.objects.select_for_update(of=("self",)).get(pk=record_delivery.inward_record_id)
-        has_items = record_delivery.item_deliveries.exists()
+        inward_record = (
+            DVDMSInwardRecord.objects.select_for_update(of=("self",))
+            .select_related("sync_log")
+            .get(pk=record_delivery.inward_record_id)
+        )
+        locked = DVDMSRecordDelivery.objects.select_for_update().get(pk=record_delivery.pk)
+        if locked.status != DVDMSRecordDeliveryStatus.received or is_acknowledged(inward_record):
+            logger.info(
+                "_release_delivery: record_delivery=%s is no longer awaiting a check (status=%s), leaving it alone",
+                locked.external_id,
+                locked.status,
+            )
+            return
+        has_items = locked.item_deliveries.exists()
         new_status = DVDMSRecordDeliveryStatus.in_progress if has_items else DVDMSRecordDeliveryStatus.pending
-        _set_record_delivery_status(record_delivery, new_status, user)
+        _set_record_delivery_status(locked, new_status, user)
+        record_delivery.status = locked.status
 
 
 @shared_task(

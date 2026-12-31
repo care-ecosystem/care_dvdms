@@ -26,6 +26,14 @@ def create_supplier_organization(apps, schema_editor):
         .first()
     )
     if existing:
+        # Organization names are unique per (root_org, level_cache, name) and that check ignores
+        if existing.org_type != SUPPLIER_ORG_TYPE:
+            msg = (
+                f"Organization '{SUPPLIER_ORG_NAME}' already exists with org_type "
+                f"'{existing.org_type}', expected '{SUPPLIER_ORG_TYPE}'. Rename or retype it "
+                f"before migrating - care_dvdms cannot share the name."
+            )
+            raise RuntimeError(msg)
         return
 
     # A root organization needs nothing beyond the field defaults - the model's save() only
