@@ -44,5 +44,7 @@ class CareCareDVDMSConfig(AppConfig):
             return
 
         from care_dvdms.settings import plugin_settings
+        from care_dvdms.utils.default_supplier import validate_supplier_org_type
 
         plugin_settings.validate()
+        validate_supplier_org_type()

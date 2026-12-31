@@ -14,75 +14,108 @@ SUPPLIER_ORG_DESCRIPTION = (
 )
 
 
-class DVDMSSupplierOrgConflict(Exception):
-    """A root organization already holds the DVDMS supplier name under a different org type."""
+class DVDMSSupplierOrgError(Exception):
+    """The shared DVDMS supplier organization cannot be used."""
 
 
-def get_or_create_dvdms_supplier_org():
+class DVDMSSupplierOrgMissing(DVDMSSupplierOrgError):
+    """The organization the migration creates is not there."""
+
+
+class DVDMSSupplierOrgConflict(DVDMSSupplierOrgError):
+    """A root organization holds the DVDMS supplier name under a different org type."""
+
+
+def validate_supplier_org_type():
     """
-    Return the shared DVDMS supplier organization, creating it on first use.
+    Fail at boot if DVDMS_SUPPLIER_ORG_TYPE is not an org type core understands.
 
-    Organization names are unique per (root_org, level_cache, name) and that check ignores
-    org_type, so a root organization of another type could already hold this name. Reusing it
-    would silently bind DVDMS to the wrong organization, so raise instead.
+    Core validates org_type against a fixed enum in its organization spec, so a value outside it
+    would create an organization the core API can never read back, and would strand every supplier
+    mapping already pointing at the default type. Import here, not at module level: the app
+    registry has to be ready first.
+    """
+    from care.emr.resources.organization.spec import OrganizationTypeChoices
+
+    org_type = plugin_settings.DVDMS_SUPPLIER_ORG_TYPE
+    valid = {choice.value for choice in OrganizationTypeChoices}
+    if org_type not in valid:
+        msg = (
+            f"DVDMS_SUPPLIER_ORG_TYPE '{org_type}' is not a core organization type "
+            f"(expected one of {sorted(valid)}). This setting is fixed for the lifetime of an "
+            f"environment - changing it strands every existing DVDMS supplier mapping."
+        )
+        raise ValueError(msg)
+
+
+def get_dvdms_supplier_org():
+    """
+    Return the shared DVDMS supplier organization. Never creates it.
+
+    The organization is created once, by migration 0017, so that every environment reaches the
+    same single row instead of racing to create one per request - Organization names are unique
+    only in core's spec layer, not in the database. A request path that finds it missing has a
+    broken deployment and should say so rather than quietly making a second one.
+
+    Only a live organization counts: record order lookups filter on supplier__deleted=False, so a
+    soft-deleted one would 404 at order time while the mapping still looked healthy.
     """
     org_type = plugin_settings.DVDMS_SUPPLIER_ORG_TYPE
-    existing = Organization.objects.filter(name=SUPPLIER_ORG_NAME, parent__isnull=True).first()
-    if existing:
-        if existing.org_type != org_type:
-            msg = (
-                f"Organization '{SUPPLIER_ORG_NAME}' already exists with org_type "
-                f"'{existing.org_type}', expected '{org_type}'"
-            )
-            raise DVDMSSupplierOrgConflict(msg)
-        return existing
-
-    # Organization.save() populates the parent/level cache on insert, so this must go through
-    # the model, never bulk_create.
-    organization = Organization.objects.create(
-        name=SUPPLIER_ORG_NAME,
-        org_type=org_type,
-        description=SUPPLIER_ORG_DESCRIPTION,
-        system_generated=True,
+    organization = (
+        Organization.objects.filter(name=SUPPLIER_ORG_NAME, parent__isnull=True, deleted=False)
+        .order_by("id")
+        .first()
     )
-    logger.info("Created DVDMS supplier organization | external_id=%s", organization.external_id)
+    if organization is None:
+        msg = (
+            f"Organization '{SUPPLIER_ORG_NAME}' does not exist. It is created by the "
+            f"care_dvdms migrations - run them before using the plugin."
+        )
+        raise DVDMSSupplierOrgMissing(msg)
+    if organization.org_type != org_type:
+        msg = (
+            f"Organization '{SUPPLIER_ORG_NAME}' already exists with org_type "
+            f"'{organization.org_type}', expected '{org_type}'"
+        )
+        raise DVDMSSupplierOrgConflict(msg)
     return organization
 
 
-def ensure_default_supplier_mapping(institute, user=None):
+def create_default_supplier_mapping(institute, user=None, warehouse=None):
     """
-    Give the institute a default supplier mapping if it has none, and return it. Call inside atomic.
+    Point the institute at the shared DVDMS supplier as its default. Call inside atomic.
 
-    A facility that already picked its own supplier keeps it: only the absence of a default is
-    filled. The warehouse details are left empty for the facility to supply.
+    `warehouse` is an optional (eaushadhi_warehouse_id, eaushadhi_warehouse_name) pair carried
+    over from the mapping being replaced, so a facility keeps its warehouse through an institute
+    config change instead of being blocked until an admin re-enters it.
+
+    Returns the existing default untouched if there already is one, which keeps the caller safe
+    against the partial unique index on (institute, is_default).
     """
-    default_mapping = DVDMSSupplier.objects.filter(institute=institute, is_default=True, deleted=False).first()
-    if default_mapping:
-        return default_mapping
+    existing = (
+        DVDMSSupplier.objects.filter(institute=institute, is_default=True, deleted=False)
+        .select_related("supplier")
+        .first()
+    )
+    if existing:
+        return existing
 
-    supplier = get_or_create_dvdms_supplier_org()
-
-    # (institute, supplier) is unique while not deleted, so promote an existing non-default row
-    # rather than creating a second one.
-    mapping = DVDMSSupplier.objects.filter(institute=institute, supplier=supplier, deleted=False).first()
-    if mapping:
-        mapping.is_default = True
-        mapping.updated_by = user
-        mapping.save(update_fields=["is_default", "updated_by", "modified_date"])
-        return mapping
+    supplier = get_dvdms_supplier_org()
+    warehouse_id, warehouse_name = warehouse or ("", "")
 
     mapping = DVDMSSupplier.objects.create(
         institute=institute,
         supplier=supplier,
-        eaushadhi_warehouse_id="",
-        eaushadhi_warehouse_name="",
+        eaushadhi_warehouse_id=warehouse_id,
+        eaushadhi_warehouse_name=warehouse_name,
         is_default=True,
         created_by=user,
         updated_by=user,
     )
     logger.info(
-        "Created default DVDMS supplier mapping | institute=%s supplier=%s",
+        "Created default DVDMS supplier mapping | institute=%s supplier=%s warehouse=%s",
         institute.external_id,
         supplier.external_id,
+        warehouse_id or "none",
     )
     return mapping
